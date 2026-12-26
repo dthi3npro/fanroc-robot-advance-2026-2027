@@ -2,12 +2,12 @@
 (() => {
   const CAR = ['hook_post_l', 'hook_post_r', 'belt_anchor', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
   const MID = [];
-  const ROLL = [0, 1, 2].map(k => [k ? 'roller' + k : 'roller', 'bands' + k, 'axle' + k, 'pulley' + k]);
+  const ROLL = [['roller', 'bands', 'axle']];
   const AXIS = [0, 0, 1];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
-  const FORMEX3 = new Set(['ceiling', 'lift_guide', 'lift_hood', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'belt_anchor', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
+  const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'belt_anchor', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
   const XRAY_HIDE = new Set(['side_l', 'mast_l', 'hook_post_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
@@ -229,31 +229,31 @@
     if (isAdv) {
       wireGroup = new THREE.Group();
       const addWire = (pts, col, r = 1.6) => wireGroup.add(new THREE.Mesh(buildTube(pts, r), wireMat(col)));
-      // Power (+7.4V red & GND black): 2x18650 battery -> power_switch -> raised ThingBot board (Z=222)
-      addWire([[-58,-22,58],[-90,-52,60],[-92,-76,61]], 0xdc2626, 2.2);
-      addWire([[-92,-76,65],[-92,-40,140],[-92,  0,220],[-38, -4,222]], 0xdc2626, 2.2);
-      addWire([[-54,-12,58],[-90,-10,120],[-90,  0,218],[-38,  4,222]], 0x111827, 2.2);
-      // PS2 6-pin ribbon: raised board (+38,4,223) -> receiver (+58,4,223)
-      addWire([[38,4,223],[48,4,223],[58,4,223]], 0x2563eb, 2.0);
+      // Power (+7.4V red & GND black): 2x18650 battery on top shelf (0,72,226) -> power_switch -> ThingBot board (0,12,222)
+      addWire([[-36, 72,224],[-92, 40,220],[-92,-76, 65]], 0xdc2626, 2.2);
+      addWire([[-92,-76, 65],[-92,-30,150],[-92,  0,220],[-38, 10,222]], 0xdc2626, 2.2);
+      addWire([[-30, 72,222],[-36, 40,222],[-36, 16,222]], 0x111827, 2.2);
+      // PS2 6-pin ribbon: raised board (+38,16,223) -> receiver (+58,16,223)
+      addWire([[38,16,223],[48,16,223],[58,16,223]], 0x2563eb, 2.0);
       // M1..M4: 4x DC TT 1:48 Mecanum motors neatly hugging inner walls X=±92
-      addWire([[-38,  2,221],[-92, -18,215],[-92,-62, 90],[-100,-68, 32]], 0xef4444, 1.5);
-      addWire([[ 38,  2,221],[ 92, -18,215],[ 92,-62, 90],[ 100,-68, 32]], 0xef4444, 1.5);
-      addWire([[-38, 14,221],[-92,  28,215],[-92, 56, 90],[-100, 62, 32]], 0xf97316, 1.5);
-      addWire([[ 38, 14,221],[ 92,  28,215],[ 92, 56, 90],[ 100, 62, 32]], 0xf97316, 1.5);
-      // S1 (intake_servo MG996R 360: -112,88,90)
-      addWire([[-38, 18,222],[-92, 38,215],[-92, 74,140],[-106, 86, 92]], 0xeab308, 1.5);
+      addWire([[-38,  8,221],[-92, -18,215],[-92,-62, 90],[-100,-68, 32]], 0xef4444, 1.5);
+      addWire([[ 38,  8,221],[ 92, -18,215],[ 92,-62, 90],[ 100,-68, 32]], 0xef4444, 1.5);
+      addWire([[-38, 22,221],[-92,  34,215],[-92, 58, 90],[-100, 62, 32]], 0xf97316, 1.5);
+      addWire([[ 38, 22,221],[ 92,  34,215],[ 92, 58, 90],[ 100, 62, 32]], 0xf97316, 1.5);
+      // S1 (FRONT intake_servo MG996R 360 on right front cheek: +114,-126,84)
+      addWire([[ 38, -2,222],[ 92,-46,210],[ 96,-106,120],[112,-124, 88]], 0xeab308, 1.5);
       // S2 (chute_servo MG996R 180 dual-linkage: -35,-118,203)
-      addWire([[-22,-18,222],[-32,-70,218],[-35,-112,205]], 0xeab308, 1.5);
+      addWire([[-22, -4,222],[-32,-68,218],[-35,-112,205]], 0xeab308, 1.5);
       // S3 (flag_servo MG996R 180: -86,-114,169)
-      addWire([[-38,-14,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
+      addWire([[-38, -2,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
       // S4 (centered winch_servo MG996R 360 + ratchet on mast_brace: -34, 18, 442)
       addWire([[ -20, 16,222],[-92, 18,228],[-92, 16,434],[-38, 18,442]], 0xfacc15, 1.6);
       // S5 (hook_servo MG996R 360 bar-trolley dynamic cable!)
       s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
       wireGroup.add(s5WireMesh);
       updateS5Wire(0);
-      // Optional TCS34725 color sensor I2C wire
-      addWire([[0, 2, 145], [0, 20, 140], [0, 30, 128]], 0x0ea5e9, 1.3);
+      // Optional TCS34725 color sensor I2C wire (front intake mouth)
+      addWire([[0, 0, 222], [0, -64, 214], [0, -110, 174]], 0x0ea5e9, 1.3);
       root.add(wireGroup);
     }
 
