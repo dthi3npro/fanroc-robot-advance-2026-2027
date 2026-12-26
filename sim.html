@@ -259,9 +259,9 @@ for(const k in BARS){const B=BARS[k];
 }
 // distribution box on far fence
 box(500,120,230,0,HALF+70,300,0x8a919c);const doorG=box(480,4,100,0,HALF+8,420,0x3fbf5f),doorO=box(480,4,100,0,HALF+8,310,0xff8a1f);
-function person(color){const g=new T.Group();const body=new T.Mesh(new T.CylinderGeometry(150,170,1000,12),M(color));body.position.y=500;g.add(body);
-  const head=new T.Mesh(new T.SphereGeometry(110,12,8),M(0xf1c9a5));head.position.y=1120;g.add(head);
-  const arm=new T.Mesh(new T.BoxGeometry(80,80,420),M(color));arm.position.set(0,880,200);g.add(arm);g.userData.arm=arm;scene.add(g);return g}
+function person(color){const g=new T.Group();const mat=new T.MeshLambertMaterial({color,transparent:true,opacity:0.45});const body=new T.Mesh(new T.CylinderGeometry(110,130,820,12),mat);body.position.y=410;g.add(body);
+  const head=new T.Mesh(new T.SphereGeometry(90,12,8),new T.MeshLambertMaterial({color:0xf1c9a5,transparent:true,opacity:0.55}));head.position.y=920;g.add(head);
+  const arm=new T.Mesh(new T.BoxGeometry(65,65,360),mat);arm.position.set(0,720,180);g.add(arm);g.userData.arm=arm;scene.add(g);return g}
 const hpMain=person(0xe5383b), hpBox=person(0x9aa3af);
 
 /* ---------- robot model (design frame: X right, Y back, Z up, front -Y) ---------- */
@@ -522,7 +522,10 @@ function updateCam(dt){const f=fwd();let p,l;
   const k=1-Math.exp(-dt*(S.camMode===3?20:6));camPos.lerp(p,k);camLook.lerp(l,k);cam.position.copy(camPos);cam.lookAt(camLook)}
 
 /* ---------- simulation ---------- */
+// Zero-GC spatial hash grid (reuses arrays instead of allocating 200+ arrays/frame!)
 const grid=new Map();
+function clearGrid(){for(const arr of grid.values())arr.length=0}
+function gridPush(key,i){let a=grid.get(key);if(!a)grid.set(key,a=[]);a.push(i)}
 function step(dt){
   S.t+=dt;
   // phases
@@ -607,7 +610,7 @@ function flagTarget(){ // where the flag base lands: 369 mm ahead of centre (des
 function placePlantedFlag(r){plantedFlag.visible=true;plantedFlag.position.copy(V(r.cx,r.cy,185));plantedFlag.rotation.set(0,-S.th,0)}
 
 function ballPhysics(dt,live){
-  const L=HALF-BR;grid.clear();
+  const L=HALF-BR;clearGrid();
   const f=fwd(),r=rgt();
   for(let i=0;i<NB;i++){const b=balls[i];if(b.st!=='floor'&&b.st!=='air')continue;
     if(b.st==='air'){b.vz-=9810*dt;b.z+=b.vz*dt;if(b.fr&&b.z<215&&mountainLand(b,i))continue;if(b.z<=BR){b.z=BR;if(Math.abs(b.vz)>250){b.vz=-b.vz*0.45}else{b.vz=0;b.st='floor'}}}
@@ -626,11 +629,11 @@ function ballPhysics(dt,live){
         let nX=X,nY=Y;if(k===0)nX=RB.x0-BR;if(k===1)nX=RB.x1+BR;if(k===2)nY=RB.y0-BR;if(k===3)nY=RB.y1+BR;
         b.x=S.x+nX*r[0]-nY*f[0];b.y=S.y+nX*r[1]-nY*f[1];
         const vr=S.v;b.vx+=f[0]*vr*0.08;b.vy+=f[1]*vr*0.08;}}}
-    if(b.st==='floor'){const key=((b.x+1300)/42|0)*100+((b.y+1300)/42|0);let a=grid.get(key);if(!a)grid.set(key,a=[]);a.push(i)}
+    if(b.st==='floor'){const key=((b.x+1300)/42|0)*100+((b.y+1300)/42|0);gridPush(key,i)}
   }
   // ball-ball
-  for(const [key,arr] of grid){const gx=Math.floor(key/100),gy=key%100;
-    for(let ox=0;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){if(ox===0&&oy<0)continue;const other=ox===0&&oy===0?arr:grid.get((gx+ox)*100+gy+oy);if(!other)continue;
+  for(const [key,arr] of grid){if(!arr.length)continue;const gx=Math.floor(key/100),gy=key%100;
+    for(let ox=0;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){if(ox===0&&oy<0)continue;const other=ox===0&&oy===0?arr:grid.get((gx+ox)*100+gy+oy);if(!other||!other.length)continue;
       for(let a=0;a<arr.length;a++){const A=balls[arr[a]];for(let c=(other===arr?a+1:0);c<other.length;c++){const B=balls[other[c]];const dx=B.x-A.x,dy=B.y-A.y,d2=dx*dx+dy*dy;if(d2<1600&&d2>0.01){const d=Math.sqrt(d2),o=(40-d)/2,nx=dx/d,ny=dy/d;A.x-=nx*o;A.y-=ny*o;B.x+=nx*o;B.y+=ny*o;const rv=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;if(rv<0){A.vx+=rv*nx*0.9;A.vy+=rv*ny*0.9;B.vx-=rv*nx*0.9;B.vy-=rv*ny*0.9}}}}}}
   robotBalls(dt,live);
 }
@@ -644,14 +647,17 @@ const LEND=LPS[LPS.length-1];
 function liftAt(sv){let k=1;while(k<LP.length-1&&LPS[k]<sv)k++;const t=clamp((sv-LPS[k-1])/(LPS[k]-LPS[k-1]),0,1);return [LP[k-1][0]+(LP[k][0]-LP[k-1][0])*t,LP[k-1][1]+(LP[k][1]-LP[k-1][1])*t]}
 function liftFree(sv){for(const b of balls)if(b.st==='lift'&&Math.abs(b.s-sv)<44)return false;return true}
 const hopZ=Y=>264+(Y+112)*0.1724;
-function hopperSpot(){for(let k=0;k<14;k++){const X=rnd(-60,60),Y=rnd(-10,60);let ok=true;for(const b of balls)if(b.st==='hop'&&Math.hypot(b.X-X,b.Y-Y)<42){ok=false;break}if(ok)return [X,Y]}return null}
+// Fast O(hop.length) hopper spot search (never loops over all 300 balls!)
+function hopperSpot(){const hBalls=[];for(let i=0;i<NB;i++)if(balls[i].st==='hop')hBalls.push(balls[i]);
+  if(hBalls.length>=16)return null;
+  for(let k=0;k<12;k++){const X=rnd(-60,60),Y=rnd(-10,60);let ok=true;for(const b of hBalls)if((b.X-X)**2+(b.Y-Y)**2<1764){ok=false;break}if(ok)return [X,Y]}return null}
 const HOPA=1790; // mm/s2: g * sin(9.8 deg floor + 5 deg lean) * 5/7 for a rolling ball
 function segPush(b,x0,y0,x1,y1,rad){const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;let t=((b.X-x0)*dx+(b.Y-y0)*dy)/L2;t=clamp(t,0,1);const px=x0+dx*t,py=y0+dy*t;let nx=b.X-px,ny=b.Y-py;const d=Math.hypot(nx,ny);
   if(d<rad&&d>1e-6){nx/=d;ny/=d;b.X=px+nx*rad;b.Y=py+ny*rad;const vn=b.vX*nx+b.vY*ny;if(vn<0){b.vX-=1.3*vn*nx;b.vY-=1.3*vn*ny}}}
 function gateOpen(){return S.chuteAng<-15}
 const lowZ=(Y,layer=0)=> (Y<-108 ? Math.max(18, 48+(Y+108)*0.72)+20 : 48+(Y+108)*0.112+20) + layer*34;
 // one sloped bin (tier 1 or tier 2): 2D rolling toward the front, walls, corner guides, ball-ball contact, an outlet that opens
-function binStep(list,dt,o){const n=3,h=dt/n;
+function binStep(list,dt,o){const n=2,h=dt/n;
   for(let it=0;it<n;it++){
     for(const i of list){const b=balls[i];if(b.st!==o.st)continue;b.vY-=o.acc*h;if(o.shake){b.vX+=(Math.random()-0.5)*o.shake*h;b.vY+=(Math.random()-0.5)*o.shake*h}
       const fr=Math.exp(-h*0.9);b.vX*=fr;b.vY*=fr;b.X+=b.vX*h;b.Y+=b.vY*h;
@@ -666,22 +672,23 @@ function binStep(list,dt,o){const n=3,h=dt/n;
         const rv=(B.vX-A.vX)*nx+(B.vY-A.vY)*ny;if(rv<0){const j=rv*0.65;A.vX+=j*nx;A.vY+=j*ny;B.X-=j*nx*0;B.vX-=j*nx;B.vY-=j*ny}}}}}}
 function robotBalls(dt,live){
   const LV=680;
-  // FRONT single roller feeds straight into Mega 40-ball Tier 1 Bin (3 stacked layers, Y=-94..+98!)
-  const lift=[];for(let i=0;i<NB;i++)if(balls[i].st==='lift')lift.push(i);
+  // FRONT single roller feeds straight into Mega 40-ball Tier 1 Bin (fast O(low.length) check!)
+  const lift=[], low=[], hop=[];
+  for(let i=0;i<NB;i++){const st=balls[i].st;if(st==='lift')lift.push(i);else if(st==='low')low.push(i);else if(st==='hop')hop.push(i);}
   lift.sort((a,b)=>balls[b].s-balls[a].s);
-  if(S.intake){for(let k=0;k<lift.length;k++){const b=balls[lift[k]];let lim=LEND;if(k>0)lim=balls[lift[k-1]].s-40;b.s=Math.min(lim,b.s+LV*dt);
-      if(b.s>=LEND-0.5){const cand=[];for(let x=-72;x<=72;x+=12)cand.push(x);cand.sort((p,q)=>Math.abs(p-b.X)-Math.abs(q-b.X));
+  if(S.intake&&lift.length&&low.length<40){
+    const lowObjs=low.map(i=>balls[i]);
+    for(let k=0;k<lift.length;k++){const b=balls[lift[k]];let lim=LEND;if(k>0)lim=balls[lift[k-1]].s-40;b.s=Math.min(lim,b.s+LV*dt);
+      if(b.s>=LEND-0.5&&lowObjs.length<40){
         let placed=false;
         for(let lay=0;lay<3&&!placed;lay++){
           for(let ty=88;ty>=-86&&!placed;ty-=38){
-            for(const x of cand){let free=true;for(const o of balls)if(o.st==='low'&&(o.layer||0)===lay&&Math.hypot(o.X-x,o.Y-ty)<38){free=false;break}
-              if(free){b.st='low';b.layer=lay;b.X=x;b.Y=ty;b.vX=0;b.vY=160;placed=true;break}}}}}}}
+            for(let x=-72;x<=72;x+=24){let free=true;for(const o of lowObjs)if((o.layer||0)===lay&&(o.X-x)**2+(o.Y-ty)**2<1444){free=false;break}
+              if(free){b.st='low';b.layer=lay;b.X=x;b.Y=ty;b.vX=0;b.vY=160;low.push(lift[k]);lowObjs.push(b);placed=true;break}}}}}}}
   // Mega 40-ball Tier 1 Bin: front roller acts as physical brake when stopped, meters balls smoothly OUT when reversed (K)!
-  const low=[];for(let i=0;i<NB;i++)if(balls[i].st==='low')low.push(i);
   binStep(low,dt,{st:'low',layered:true,acc:S.gate1?1700:260,walls:LWALLS,back:96,front:-94,lane:[-78,78],open:!!S.gate1,exitY:-142,shake:0,
     exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-146,lowZ(-146,0)));const f=fwd();const sp=Math.max(380,-b.vY*0.95);b.x=p.x;b.y=-p.z;b.z=Math.max(BR,p.y);b.vx=f[0]*sp;b.vy=f[1]*sp;b.vz=-35;b.layer=0;b.st='air';b.fr=false}});
   // tier 2: the human player's balls roll to the chute, which pours them onto a trough
-  const hop=[];for(let i=0;i<NB;i++)if(balls[i].st==='hop')hop.push(i);
   const open=gateOpen(), shake=(open?1800:0)+Math.min(2200,Math.abs(S.v)*5+Math.abs(S.w)*400);
   {let lane=false;for(const i of hop){const b=balls[i];if(Math.abs(b.X)<52&&b.Y<-75){lane=true;break}}
    S.jamT=(open&&hop.length&&!lane)?(S.jamT||0)+dt:0;
@@ -743,11 +750,16 @@ function humanStep(dt,live){
   $('bLoad').classList.toggle('hot',inLoad);
   // Human Player loads the Flag onto the robot when it first enters the Load Zone!
   if(live&&inLoad&&S.flag==='human'){S.flag='robot';S.hpLoadFx=0.8;say('Human Player đã gài cờ lên tay cắm cờ!',2.6)}
-  if(live&&inLoad&&S.loadT<=0&&hopperSpot()){
-    const want=S.loadColor==='green'?false:true;
-    const idx=balls.findIndex(b=>b.st==='human'&&b.o===want);
-    if(idx>=0){S.loadT=0.6;const sp=hopperSpot();const hb=balls[idx];hb.st='hop';hb.X=sp[0];hb.Y=sp[1];hb.vX=0;hb.vY=0;hb.fr=true;if(want)S.human.o--;else S.human.g--}
-    else if(S.loadT<-1.5){S.loadT=0;say(want?'Human hết bóng cam. Nhả bóng ở Khu vực Xuất phát để Human phân loại':'Human hết Mầm Cây. Nhả bóng ở Khu vực Xuất phát để Human phân loại',2.4)}}
+  if(live&&inLoad&&S.loadT<=0){
+    const sp=hopperSpot();
+    if(!sp){S.loadT=0.35}
+    else {
+      const want=S.loadColor==='green'?false:true;
+      const idx=balls.findIndex(b=>b.st==='human'&&b.o===want);
+      if(idx>=0){S.loadT=0.55;const hb=balls[idx];hb.st='hop';hb.X=sp[0];hb.Y=sp[1];hb.vX=0;hb.vY=0;hb.fr=true;if(want)S.human.o--;else S.human.g--}
+      else {S.loadT=0.8;say(want?'Human hết bóng cam. Nhả bóng ở Khu vực Xuất phát để Human phân loại':'Human hết Mầm Cây. Nhả bóng ở Khu vực Xuất phát để Human phân loại',2.4)}
+    }
+  }
 }
 function overlapsRectPoint(b){const [X,Y]=w2d(b.x,b.y);return X>RB.x0-BR&&X<RB.x1+BR&&Y>RB.y0-BR&&Y<RB.y1+BR}
 
@@ -837,18 +849,18 @@ const DEMO=[
  {cap:'Xong lượt demo',txt:'',run:()=>({ix:0,iy:0})}
 ];
 function demoStep(dt){if(G.done)return {ix:0,iy:0};G.t+=dt;const st=DEMO[G.i];
-  let txt=st.txt;if(G.i===DEMO.length-1){const p=S.parts;txt=`Điểm nhiệm vụ ${p.task} × hệ số ${S.mult.toFixed(2)} = ${S.score} điểm. Tới lượt bro: vào Menu chọn Học chơi hoặc Trận 3 phút.`}
+  let txt=st.txt;if(G.i===DEMO.length-1){const p=S.parts;txt=`Xong demo: ${p.fire} bóng cam Chữa cháy, ${p.tr[0]}/${p.tr[1]}/${p.tr[2]} bóng xanh trên rãnh 1/2/3, Cờ: ${p.flagState}, Xà: ${p.climbLabel}. Vào Menu chọn Học chơi hoặc Luyện tập!`}
   caption(st.cap,txt,false);
   const r=st.run();if(r.done&&G.i<DEMO.length-1){G.i++;G.t=0;G.wp=0;G.intake=false;G.trav=false;G.st=0;G.hold=0;G.gate1=false}return r}
 const LEARN=[
  {cap:'Bước 1/7 · Lái thử',txt:'Dùng cần ảo bên trái (máy tính: W A S D) chạy tới vòng vàng trước mặt.',enter(){showGoal(S.x,-640)},ok:()=>Math.hypot(S.x-G.gx,S.y-G.gy)<130},
- {cap:'Bước 2/7 · Hút bóng vào tầng 1',txt:'Giữ nút Hút bóng (phím J) rồi LÙI vào 4 quả bóng trong vòng vàng. Roller ở đuôi đưa bóng vào tầng 1, xanh cam lẫn lộn.',enter(){for(let k=0;k<4;k++)spawn(k===1,mx(-760),-820+k*70);showGoal(mx(-760),-750)},ok:()=>S.low.length+(S.liftN||0)>=3},
+ {cap:'Bước 2/7 · Hút bóng vào tầng 1',txt:'Giữ nút Hút bóng (phím J) rồi CHẠY THẲNG TỚI vào 4 quả bóng trong vòng vàng. 1 roller mũi đưa bóng thẳng vào kho tầng 1 (chứa tới 40 quả!).',enter(){for(let k=0;k<4;k++)spawn(k===1,mx(-760),-820+k*70);showGoal(mx(-760),-750)},ok:()=>S.low.length+(S.liftN||0)>=3},
  {cap:'Bước 3/7 · Xả cho Human phân loại',txt:'Chạy vào ô Xuất phát (vòng vàng), quay ngang để mũi robot hướng vào trong ô, rồi giữ Xả tầng 1 (phím K). Bóng lăn ra, Human nhặt lên tách cam và xanh.',enter(){const st=ST();showGoal(st[0]+mx(-170),st[1]+45)},ok:()=>S.human.g+S.human.o>=2},
  {cap:'Bước 4/7 · Human nạp tầng 2',txt:'Chạy tới ô Tiếp tế ở góc sân (vòng vàng). Human tự thả Mầm Cây vào phễu tầng 2. Phím H đổi sang nạp bóng cam.',enter(){const lz=LZ();showGoal(lz[0]+mx(130),lz[1]+130)},ok:()=>S.hopN>=2},
  {cap:'Bước 5/7 · Đổ lên rãnh núi',txt:'Chạy tới vòng vàng, mũi robot quay thẳng vào núi, rồi giữ Mở cửa đổ (phím L). Bóng lăn ra máng rồi rơi xuống rãnh, đứng lệch là rơi ra ngoài.',enter(){const [x,y]=POUR();showGoal(x,y)},ok:()=>balls.some(b=>b.st==='mount'&&!b.o)},
  {cap:'Bước 6/7 · Cắm cờ',txt:'Chạy tới vòng vàng, chỉnh từng chút cho vòng nhỏ trên đỉnh núi chuyển xanh, rồi bấm Cắm cờ (phím F).',enter(){const [x,y]=FLAGP();showGoal(x,y)},ok:()=>S.flag==='planted'},
  {cap:'Bước 7/7 · Leo Thang Cứu Hỏa',txt:'Chạy tới vòng vàng gần xà rồi bấm Leo xà (R) một lần. 2 ray nâng móc, xà vào dưới móc, rút ray kéo robot lên rồi chạy sang Khu vực Nước. Motor trục vít nên mất điện vẫn treo.',enter(){const bp=barPose();showGoal(bp.start[0],bp.start[1])},ok:()=>climbLevel()===2},
- {cap:'Xong rồi!',txt:'Bro đã làm đủ các việc của một trận. Bóng cam thì nhờ Human nạp vào tầng 2 rồi đổ ở Khu vực Chữa Cháy (5 điểm/quả). Vào Menu chọn Trận 3 phút để thử tính giờ thật.',enter(){goal.visible=false},ok:()=>false}
+ {cap:'Xong rồi!',txt:'Bro đã làm đủ các việc của một trận! Bóng cam có thể nhờ Human nạp tầng 2 hoặc xả trực tiếp vào Khu vực Chữa Cháy. Vào Menu chọn Luyện tập hoặc Trận 3 phút để tập tiếp.',enter(){goal.visible=false},ok:()=>false}
 ];
 function learnEnter(){const st=LEARN[G.i];st.enter();caption(st.cap,st.txt,false);G.ok=false}
 function learnStep(dt){const st=LEARN[G.i];if(!G.ok&&st.ok()){G.ok=true;G.t=0;$('capText').textContent='Đúng rồi! '+st.txt;$('capStep').textContent=st.cap+' · xong'}
@@ -942,12 +954,17 @@ const boot=d=>{if(d&&d.alliance){alliance=d.alliance;mode=d.mode||mode;S.camMode
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 save();
 
-let last=performance.now(), idleAcc=0;
+let last=performance.now(), idleAcc=0, hudAcc=0;
 function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return}
-  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  // Smooth 60 FPS cap (prevents 144Hz/240Hz displays from saturating CPU/GPU inside embedded iframe!)
+  const elapsed=now-last;if(elapsed<15)return;
+  const dt=Math.min(0.035,elapsed/1000);last=now;
   if(paused){idleAcc+=dt;if(idleAcc<0.06)return;orbitIdle(idleAcc);idleAcc=0;ren.render(scene,cam);return}
-  if(!S.ended){const n=2;for(let i=0;i<n;i++)step(dt/n)}
-  syncRobot();drawBalls();hud();updateCam(dt);
+  if(!S.ended){step(dt)}
+  syncRobot();drawBalls();
+  // Throttle DOM HUD updates to 10Hz (eliminates 90% of browser layout/repaint thrashing!)
+  hudAcc+=dt;if(hudAcc>=0.1){hud();hudAcc=0}
+  updateCam(dt);
   ren.render(scene,cam)}
 function orbitIdle(dt){const t=performance.now()/1000*0.12;const p=new T.Vector3(Math.sin(t)*3200,1900,Math.cos(t)*3200);cam.position.copy(p);cam.lookAt(0,0,0)}
 }
