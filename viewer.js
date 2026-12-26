@@ -67,9 +67,14 @@
     const I = new Uint32Array(buf.buffer, V * 24, T3);
 
     const canvas = el.querySelector('canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
+    // REUSE a single WebGLRenderer per viewer canvas (prevents WebGL context exhaustion & 3D lag when switching 4W <-> 2W!)
+    let renderer = el._renderer;
+    if (!renderer) {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      el._renderer = renderer;
+    }
 
     const scene = new THREE.Scene();
     scene.background = bg();
@@ -184,54 +189,31 @@
       gateP.add(parts.tier1_gate);
     }
 
-    // 4-bar parallel flag arm + ZERO-CLIPPING 2-jaw 360-deg pincer actuated by visible nylon pull-cord from S2!
+    // 4-bar parallel flag arm:
+    // - 4W (m/robot): clean single-piece Top-Collar Passive U-Fork + EVA pads (no small servo needed, no fake jaws!)
+    // - 2W (m/robot2w): real blue SG90 servo right on holder opening BOTH hinged jaws (±36 deg) on steel M3 pins!
     let flagAnimOn = false, flagA = 0;
     const linkLoP = new THREE.Group(), linkHiP = new THREE.Group(), flagHeadP = new THREE.Group();
     const jawLP = new THREE.Group(), jawRP = new THREE.Group();
     const PIV_LO = [-117.5, -124.5, 168.0], PIV_HI = [-107.0, -124.5, 208.0], ARM_L = 225.0;
+    const hasActiveJaws = !!(parts.flag_clamp_servo && parts.flag_jaw_l && parts.flag_jaw_r);
     if (isAdv && parts.link_lo && parts.link_hi && parts.holder) {
       linkLoP.position.set(...PIV_LO); root.add(linkLoP);
       root.remove(parts.link_lo); parts.link_lo.position.set(-PIV_LO[0], -PIV_LO[1], -PIV_LO[2]); linkLoP.add(parts.link_lo);
       linkHiP.position.set(...PIV_HI); root.add(linkHiP);
       root.remove(parts.link_hi); parts.link_hi.position.set(-PIV_HI[0], -PIV_HI[1], -PIV_HI[2]); linkHiP.add(parts.link_hi);
       root.add(flagHeadP);
-      for (const fn of ['holder', 'flag_sg90_mount', 'flag_clamp_servo', 'flag_pins', 'flag_pull_yoke', 'flag']) {
+      for (const fn of ['holder', 'flag_eva_pads', 'flag_sg90_mount', 'flag_clamp_servo', 'flag_pins', 'flag']) {
         if (!parts[fn]) continue;
         root.remove(parts[fn]);
         flagHeadP.add(parts[fn]);
       }
-      if (parts.flag_jaw_l) {
+      if (hasActiveJaws) {
         jawLP.position.set(-101.0, -141.0, 394.0); flagHeadP.add(jawLP);
         root.remove(parts.flag_jaw_l); parts.flag_jaw_l.position.set(101.0, 141.0, -394.0); jawLP.add(parts.flag_jaw_l);
-      }
-      if (parts.flag_jaw_r) {
         jawRP.position.set(-79.0, -141.0, 394.0); flagHeadP.add(jawRP);
         root.remove(parts.flag_jaw_r); parts.flag_jaw_r.position.set(79.0, 141.0, -394.0); jawRP.add(parts.flag_jaw_r);
       }
-    }
-
-    // Dynamic red nylon pull-cord connecting S2 opposite horn (-57,-124,208) along link_lo up to flag_pull_yoke!
-    let flagCordMesh = null;
-    const updateFlagCord = (armA = 0) => {
-      if (!flagCordMesh) return;
-      const dy = -ARM_L * Math.sin(armA), dz = ARM_L * (Math.cos(armA) - 1);
-      const pts = [
-        [-57.0, -124.0, 208.0],
-        [-96.0, -126.0, 196.0],
-        [-106.0, -128.0 + dy * 0.5, 290.0 + dz * 0.5],
-        [-100.0, -135.0 + dy, 394.0 + dz],
-        [-90.0, -137.5 + dy, 394.0 + dz],
-      ];
-      flagCordMesh.geometry.dispose();
-      flagCordMesh.geometry = new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))),
-        18, 1.1, 6, false
-      );
-    };
-    if (isAdv && parts.holder && !parts.flag_clamp_servo) {
-      flagCordMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
-      root.add(flagCordMesh);
-      updateFlagCord(0);
     }
 
     // 3D Routed Wiring Harness hugging exact inner walls (X=±92) & fixed aluminum mast (Z=650)
@@ -357,35 +339,38 @@
     fit();
     controls.addEventListener('change', () => { need = true; });
 
-    let rafId = 0, alive = true;
+    let rafId = 0, alive = true, inView = true;
+    const visIO = new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) need = true; }, { threshold: 0.01 });
+    visIO.observe(el);
     const loop = t => {
       if (!alive) return;
+      rafId = requestAnimationFrame(loop);
+      if (!inView || document.hidden) { last = t; return; }
       const dt = Math.min(0.05, (t - last) / 1000 || 0);
       last = t;
       if (spin !== 0) {
-        for (const [p, s] of spinners) p.rotation.x += s * spin * dt * 6.0; // +1 intake, -1 reverse outtake
+        for (const [p, s] of spinners) p.rotation.x += s * spin * dt * 6.0;
         need = true;
       }
       if (isAdv && parts.link_lo) {
-        const tf = flagAnimOn ? (102 * Math.PI / 180) : 0;
+        const tf = flagAnimOn ? ((hasActiveJaws ? 102 : 88) * Math.PI / 180) : 0;
         if (Math.abs(tf - flagA) > 1e-3) {
           flagA += Math.sign(tf - flagA) * Math.min(Math.abs(tf - flagA), dt * 2.0);
           const armA = Math.min(flagA, 88 * Math.PI / 180);
-          const jawT = Math.max(0, (flagA - 88 * Math.PI / 180) / (14 * Math.PI / 180));
-          const jawRad = jawT * (36 * Math.PI / 180);
           linkLoP.rotation.x = armA;
           linkHiP.rotation.x = armA;
           flagHeadP.position.set(0, -ARM_L * Math.sin(armA), ARM_L * (Math.cos(armA) - 1));
-          jawLP.rotation.z = -jawRad;
-          jawRP.rotation.z = jawRad;
-          if (parts.flag_pull_yoke) parts.flag_pull_yoke.position.set(0, jawT * 3.5, 0);
-          updateFlagCord(armA);
+          if (hasActiveJaws) {
+            const jawT = Math.max(0, (flagA - 88 * Math.PI / 180) / (14 * Math.PI / 180));
+            const jawRad = jawT * (36 * Math.PI / 180);
+            jawLP.rotation.z = -jawRad;
+            jawRP.rotation.z = jawRad;
+          }
           need = true;
         }
       }
       if (controls.update()) need = true;
       if (need) { renderer.render(scene, camera); need = false; }
-      rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
     if (msg) msg.style.display = 'none';
@@ -464,11 +449,15 @@
     el._cleanup = () => {
       alive = false;
       cancelAnimationFrame(rafId);
+      visIO.disconnect();
       if (climb) climb.removeEventListener('input', onClimb);
       el.removeEventListener('click', onClick);
       mo.disconnect();
       controls.dispose();
-      renderer.dispose();
+      // Dispose geometries & materials ONLY; keep el._renderer alive to prevent WebGL context loss!
+      scene.traverse(o => {
+        if (o.isMesh) { o.geometry?.dispose(); o.material?.dispose(); }
+      });
     };
   }
 

@@ -71,8 +71,12 @@ button:disabled{opacity:.4;cursor:default}
 
 <header><div class="wrap"><div class="row">
   <div>
-    <h1>Sách lắp ráp 3D Robot Advance (12 bước)</h1>
-    <p>Bản chuẩn theo thiết kế mới nhất: 3 roller dây thun phía sau, cửa xả tầng 1 SG90, phễu &amp; máng đổ tầng 2, tay cắm cờ và 2 ray trượt thanh răng leo xà tự khóa. Xoay 360° trực tiếp, bấm <b>Tách rời / Lắp vào</b> để xem hướng lắp từng cụm.</p>
+    <h1 id="guideTitle">Sách lắp ráp 3D Robot Advance V3 (12 bước)</h1>
+    <p id="guideSub">Xoay 360° trực tiếp, bấm <b>Tách rời / Lắp vào</b> để xem hướng lắp từng cụm. Chuyển đổi qua lại giữa <b>Bản 1 (4 Bánh Mecanum)</b> và <b>Bản 2 (2 Bánh — 2 Thanh Răng 20 kg + SG90 Kẹp Cờ)</b> ngay bên dưới.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <a href="?var=4w" id="tab4W" style="text-decoration:none;font:700 13.5px Inter,sans-serif;padding:8px 14px;border-radius:999px;background:#fff;color:#1b4f24">🚗 Bản 1: 4 Bánh Mecanum</a>
+    <a href="?var=2w" id="tab2W" style="text-decoration:none;font:700 13.5px Inter,sans-serif;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)">⚙️ Bản 2: 2 Bánh Dual-Rack + SG90</a>
   </div>
 </div></div></header>
 
@@ -114,6 +118,12 @@ button:disabled{opacity:.4;cursor:default}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 (async () => {
+  const is2W = new URLSearchParams(location.search).get('var') === '2w';
+  if (is2W) {
+    document.getElementById('guideTitle').textContent = 'Sách lắp ráp 3D — Bản 2: 2 Bánh Dual-Rack 20 kg + SG90 (12 bước)';
+    document.getElementById('tab4W').style.cssText = 'text-decoration:none;font:700 13.5px Inter,sans-serif;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)';
+    document.getElementById('tab2W').style.cssText = 'text-decoration:none;font:700 13.5px Inter,sans-serif;padding:8px 14px;border-radius:999px;background:#ff6a2b;color:#fff';
+  }
   const STEPS = [
     {
       title: 'Bước 1 — Khung sàn & 2 vách hông Formex 5 mm',
@@ -123,8 +133,15 @@ button:disabled{opacity:.4;cursor:default}
       exp: { deck: [0,0,-40], side_l: [-70,0,10], side_r: [70,0,10] },
       cam: [1.25, 0.72, 1.45],
     },
-    {
-      title: 'Bước 2 — Lắp 4 động cơ DC TT 1:48 & 4 bánh Mecanum 65 mm (Luật V4)',
+    is2W ? {
+      title: 'Bước 2 — Lắp 2 motor DC TT 1:48 sau, 2 bánh sau & 2 bánh cầu trước (Bản 2W)',
+      desc: 'Gắn 2 ngàm và 2 động cơ DC TT 1:48 (M1, M2) kéo 2 bánh sau; gắn 2 cục kê và 2 bánh cầu tự do phía trước dưới sàn — nhẹ xe và giải phóng hẳn 2 motor DC TT cho roller mũi & chạy dọc xà!',
+      tip: 'Cân bằng độ cao 2 cục kê bánh cầu (27,5 mm) để cả 2 bánh sau và 2 bánh cầu chạm mặt phẳng đều, không bị bập bênh.',
+      parts: ['bracket_bl', 'bracket_br', 'motor_bl', 'motor_br', 'wheel_bl', 'wheel_br', 'caster_mount_l', 'caster_mount_r', 'caster_l', 'caster_r'],
+      exp: { bracket_bl:[-40,30,-20], bracket_br:[40,30,-20], motor_bl:[-65,30,-30], motor_br:[65,30,-30], wheel_bl:[-100,35,-30], wheel_br:[100,35,-30], caster_mount_l:[-40,-35,-20], caster_mount_r:[40,-35,-20], caster_l:[-40,-45,-45], caster_r:[40,-45,-45] },
+      cam: [1.15, -0.3, 1.55],
+    } : {
+      title: 'Bước 2 — Lắp 4 động cơ DC TT 1:48 & 4 bánh Mecanum 65 mm (Bản 4W)',
       desc: 'Gắn 4 ngàm gá động cơ dưới sàn và lắp đủ 4/4 động cơ DC TT vàng (nên dùng bản nhông kim loại 1:48) cùng 4 bánh Mecanum Ø65 mm bố trí đối xứng chữ X.',
       tip: 'Kiểm tra hướng con lăn 45° của 4 bánh Mecanum nhìn từ trên xuống tạo thành hình chữ X để robot đi ngang và chéo chuẩn xác.',
       parts: ['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'motor_fl', 'motor_fr', 'motor_bl', 'motor_br', 'wheel_fl', 'wheel_fr', 'wheel_bl', 'wheel_br'],
@@ -132,25 +149,32 @@ button:disabled{opacity:.4;cursor:default}
       cam: [1.15, -0.3, 1.55],
     },
     {
-      title: 'Bước 3 — Ghép kho tầng 1 siêu rộng 40 bóng & dốc cam 2 chiều mũi trước',
-      desc: 'Lắp sàn dốc 6° chạy suốt thân (Y=-108..+105), vách lưng sau, trần kệ mạch (Z=212 mm), 2 má đỡ roller phía trước và dốc cam 2 chiều (vừa ăn bóng vào vừa xả bóng ra trên cùng mặt mũi!).',
-      tip: 'Nhờ bỏ hẳn cụm 3 roller sau đuôi, kho tầng 1 mở rộng hết cỡ 188×212×155 mm chứa tới 40+ quả bóng 3 lớp xếp chồng.',
-      parts: ['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'tier1_ramp'],
-      exp: { ceiling:[0,0,60], tier1_back:[0,75,20], tier1_floor:[0,-35,30], tier1_front:[0,-70,15], tier1_guide_l:[-40,-55,15], tier1_guide_r:[40,-55,15], tier1_ramp:[0,-110,-15] },
+      title: 'Bước 3 — Ghép kho tầng 1 siêu rộng 40 bóng & vách chắn trên cố định',
+      desc: 'Lắp sàn dốc 6° chạy suốt thân (Y=-108..+105), vách lưng sau, trần kệ mạch (Z=212 mm), vách chắn trên cố định (Z=106..212 mm) và 2 má đỡ roller phía trước.',
+      tip: 'Vách chắn trên cố định giúp kho 40 bóng chứa tới 3 lớp mà không cần cửa lật va chạm vào servo cờ phía trên.',
+      parts: ['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r'],
+      exp: { ceiling:[0,0,60], tier1_back:[0,75,20], tier1_floor:[0,-35,30], tier1_front:[0,-70,15], tier1_guide_l:[-40,-55,15], tier1_guide_r:[40,-55,15] },
       cam: [1.2, 0.55, -1.4],
     },
     {
       title: 'Bước 4 — Lắp dốc cam 2 chiều thành cao 42 mm chống vương vãi bóng',
       desc: 'Lắp dốc cam 2 chiều (PLA) có 2 thành chắn cao 42 mm ốp kín 2 bên mép roller — vừa đón bóng lăn vào kho tầng 1, vừa giữ bóng trượt thẳng khi đảo chiều nhả ra mà không văng sang hai bên.',
-      tip: 'Không dùng cửa lật xanh dương nên tuyệt đối không va chạm vào servo cắm cờ hay cảm biến màu phía trên.',
+      tip: 'Gầm dốc thoáng 16 mm không cạ thảm, hai thành cao 42 mm chống vương vãi bóng khi xả nhanh.',
       parts: ['tier1_ramp'],
       exp: { tier1_ramp:[0,-110,-15] },
       cam: [0.95, 0.45, -1.55],
     },
-    {
-      title: 'Bước 5 — Lắp 1 roller mũi đơn (giống Robot Base) & servo S1',
+    is2W ? {
+      title: 'Bước 5 — Lắp 1 roller mũi đơn & motor vàng DC TT 1:48 (M3 — Bản 2W)',
+      desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất qua 2 má mũi phía trên dốc cam 2 chiều, gắn thẳng động cơ DC TT 1:48 (M3) lên má mũi phải (200 RPM ăn & nhả bóng siêu cuốn!).',
+      tip: 'Dùng cổng M3 cho roller mũi giúp tiết kiệm 1 servo để dành cho hệ 2 thanh răng đối xứng + SG90 kẹp cờ riêng!',
+      parts: ['intake_bracket', 'intake_motor', 'axle', 'roller', 'bands'],
+      exp: { intake_bracket:[70,-55,0], intake_motor:[98,-55,0], axle:[0,-85,0], roller:[0,-95,0], bands:[0,-95,0] },
+      cam: [1.15, 0.45, -1.45],
+    } : {
+      title: 'Bước 5 — Lắp 1 roller mũi đơn & servo S1 MG996R 360° (Bản 4W)',
       desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất qua 2 má mũi phía trên dốc cam 2 chiều, gắn trực tiếp servo S1 (MG996R 360°) lên má mũi phải.',
-      tip: 'Không cần puli, không cần dây curoa, không cần quay đầu xe — chạy thẳng tới là ăn bóng, bấm xả là nhả bóng ngay cùng 1 đầu!',
+      tip: 'Không cần puli, không cần dây curoa, không cần quay đầu xe — chạy thẳng tới là ăn bóng, đảo chiều là nhả bóng ngay cùng 1 mặt!',
       parts: ['intake_bracket', 'intake_servo', 'axle', 'roller', 'bands'],
       exp: { intake_bracket:[70,-55,0], intake_servo:[95,-55,0], axle:[0,-85,0], roller:[0,-95,0], bands:[0,-95,0] },
       cam: [1.15, 0.45, -1.45],
@@ -179,25 +203,46 @@ button:disabled{opacity:.4;cursor:default}
       exp: { chute_hinge_l:[-40,-50,50], chute_hinge_r:[40,-50,50], chute_servo:[0,-40,65], chute_servo_plate:[0,-40,55], chute:[0,-95,65], chute_arm:[0,-60,65], chute_rod:[0,-75,65] },
       cam: [1.1, 0.72, -1.45],
     },
-    {
-      title: 'Bước 9 — Lắp tay cắm cờ bình hành (S3), 2 hàm kẹp khe clevis & dây kéo S2',
-      desc: 'Lắp servo S3 (MG996R 180°) quay tay đòn bình hành, gắn 2 hàm kẹp bản lề xoay trên 2 chốt thép M3 trong khe clevis (0 cắt nhau!), nối thanh kéo chữ Y và dây dù đỏ dọc tay đòn về tay đối diện của servo S2.',
-      tip: 'Bấm □ là S2 kéo dây dù bung rộng 2 hàm ±36° thả cờ êm vào đáy lỗ Ø45, không tốn thêm servo mà nhìn rõ 100% cơ cấu kéo mở.',
-      parts: ['flag_servo', 'link_lo', 'link_hi', 'holder', 'flag_pins', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'flag'],
-      exp: { flag_servo:[-65,-25,40], link_lo:[-75,-35,55], link_hi:[-75,-35,70], holder:[-80,-45,80], flag_pins:[-80,-55,95], flag_jaw_l:[-95,-65,80], flag_jaw_r:[-65,-65,80], flag_pull_yoke:[-80,-30,85], flag:[-80,-45,105] },
+    is2W ? {
+      title: 'Bước 9 — Lắp tay cờ bình hành (S2) & Servo xanh SG90 kẹp cờ riêng (S3 — Bản 2W)',
+      desc: 'Lắp servo S2 (MG996R 180°) quay tay bình hành, gắn khe clevis, 2 chốt bản lề thép M3, 2 hàm kẹp khóa 360° và gắn trực tiếp servo xanh SG90 (S3) ngay trên đầu holder để chủ động kẹp/mở cờ!',
+      tip: 'Nhờ dùng xe 2 bánh dư cổng, Bản 2 có hẳn servo SG90 riêng ngay trên đầu cờ — kẹp cực chắc và bung hàm dứt khoát bằng 1 nút bấm.',
+      parts: ['flag_servo', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_clamp_servo', 'flag_pins', 'flag_jaw_l', 'flag_jaw_r', 'flag'],
+      exp: { flag_servo:[-65,-25,40], link_lo:[-75,-35,55], link_hi:[-75,-35,70], holder:[-80,-45,80], flag_sg90_mount:[-80,-45,92], flag_clamp_servo:[-80,-45,108], flag_pins:[-80,-55,95], flag_jaw_l:[-98,-65,80], flag_jaw_r:[-62,-65,80], flag:[-80,-45,115] },
+      cam: [-1.25, 0.78, -1.35],
+    } : {
+      title: 'Bước 9 — Lắp tay cờ bình hành (S3) & càng chữ U kẹp cán có mút EVA (Bản 4W)',
+      desc: 'Lắp servo S3 (MG996R 180°) quay tay bình hành giữ cờ thẳng đứng và càng chữ U mở mặt trước (PLA) có 2 miếng mút EVA mỏng ôm cổ cán Ø8 mm dưới vòng gờ — KHÔNG cần servo nhỏ!',
+      tip: 'Đế cờ Ø36×45 mm treo trống 100% bên dưới → hạ tay cắm sâu xuống đáy lỗ Ø45 đỉnh núi rồi lùi xe Mecanum 6 cm là tự trượt ra cực mượt.',
+      parts: ['flag_servo', 'link_lo', 'link_hi', 'holder', 'flag_eva_pads', 'flag'],
+      exp: { flag_servo:[-65,-25,40], link_lo:[-75,-35,55], link_hi:[-75,-35,70], holder:[-80,-45,80], flag_eva_pads:[-80,-52,82], flag:[-80,-45,105] },
       cam: [-1.25, 0.78, -1.35],
     },
-    {
-      title: 'Bước 10 — Lắp 2 ray trượt bi 3 tầng, thanh răng 240 mm & servo S4',
-      desc: 'Kẹp 2 nẹp nhôm 2 mm sau vách Formex, bắt 2 bộ ray trượt bi 3 tầng hai bên hông, gắn thanh răng 240 mm M1.5 (PETG) lên ray phải, lắp giá đỡ, servo S4 (MG996R 360° chuẩn Luật V4) và bánh răng 12 răng ăn khớp.',
+    is2W ? {
+      title: 'Bước 10 — Lắp 2 ray trượt & 2 Thanh răng ĐỐI XỨNG Trái/Phải (S4 + S5 — 20 kg!)',
+      desc: 'Kẹp 2 nẹp nhôm 2 mm sau vách Formex, bắt 2 bộ ray bi 3 tầng và gắn ĐỐI XỨNG CẢ HAI BÊN TRÁI & PHẢI: 2 thanh răng 240 mm M1.5, 2 bánh răng 12 răng và 2 servo MG996R 360° (S4, S5)!',
+      tip: '2 servo MG996R 360° kéo đồng thời cả 2 bên tạo tổng lực nâng ~20 kg (dư tải 10×), cân bằng 50/50 tuyệt đối không bao giờ kẹt ray!',
+      parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'rack_l', 'climb_bracket', 'climb_bracket_l', 'climb_servo', 'climb_servo_l', 'pinion', 'pinion_l'],
+      exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], rack_l:[-105,0,70], climb_bracket:[70,-30,10], climb_bracket_l:[-70,-30,10], climb_servo:[95,-30,10], climb_servo_l:[-95,-30,10], pinion:[85,-15,15], pinion_l:[-85,-15,15] },
+      cam: [1.4, 0.65, 1.2],
+    } : {
+      title: 'Bước 10 — Lắp 2 ray trượt bi 3 tầng, thanh răng 240 mm & servo S4 (Bản 4W)',
+      desc: 'Kẹp 2 nẹp nhôm 2 mm sau vách Formex, bắt 2 bộ ray trượt bi 3 tầng hai bên hông, gắn thanh răng 240 mm M1.5 (PETG) lên ray phải, lắp giá đỡ, servo S4 (MG996R 360°) và bánh răng 12 răng ăn khớp.',
       tip: 'Cơ cấu Rack & Pinion giữ chiều cao xuất phát gọn thấp 488 mm, đẩy cứng lên 240 mm (728 mm ≤ 850 mm) và kéo nhấc robot dư tải 4,5×.',
       parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'climb_bracket', 'climb_servo', 'pinion'],
       exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], climb_bracket:[70,-30,10], climb_servo:[95,-30,10], pinion:[85,-15,15] },
       cam: [1.4, 0.65, 1.2],
     },
-    {
-      title: 'Bước 11 — Lắp 2 móc leo xà, lẫy 1 chiều & con lăn chạy xà S5',
-      desc: 'Nối 2 ray trượt bằng thanh nhôm ngang, lắp 2 móc leo xà (PETG) có lẫy khóa 1 chiều, bạc đạn 624 và servo S5 (MG996R 360°) kéo bánh cao su chạy dọc xà từ Khu vực Đất (+0.10) sang Khu vực Nước (+0.20).',
+    is2W ? {
+      title: 'Bước 11 — Lắp 2 móc leo xà, lẫy 1 chiều & motor vàng DC TT chạy xà (M4 — Bản 2W)',
+      desc: 'Nối 2 ray trượt bằng thanh nhôm ngang, lắp 2 móc leo xà (PETG) có lẫy khóa 1 chiều, bạc đạn 624 và gắn động cơ DC TT 1:48 (M4) kéo bánh cao su chạy dọc xà sang Khu vực Nước!',
+      tip: 'Cổng M4 kéo bánh cao su chạy ngang trên bạc đạn 624 cực nhẹ tải, mượt mà vượt vạch băng keo sang Khu vực Nước.',
+      parts: ['hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'trolley_motor', 'trolley'],
+      exp: { hook_r:[45,0,95], hook_l:[-45,0,95], hook_latch_r:[55,-35,95], hook_latch_l:[-55,-35,95], idler_r:[45,0,105], idler_l:[-45,0,105], crossbar:[0,0,85], drive_bracket:[0,0,95], trolley_motor:[0,0,105], trolley:[0,0,115] },
+      cam: [1.15, 0.95, 1.35],
+    } : {
+      title: 'Bước 11 — Lắp 2 móc leo xà, lẫy 1 chiều & con lăn chạy xà S5 (Bản 4W)',
+      desc: 'Nối 2 ray trượt bằng thanh nhôm ngang, lắp 2 móc leo xà (PETG) có lẫy khóa 1 chiều, bạc đạn 624 và servo S5 (MG996R 360°) kéo bánh cao su chạy dọc xà từ Khu vực Đất sang Khu vực Nước.',
       tip: 'Luôn có người đỡ robot khi chạy thử leo xà lần đầu để kiểm tra độ cân bằng trọng tâm.',
       parts: ['hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'],
       exp: { hook_r:[45,0,95], hook_l:[-45,0,95], hook_latch_r:[55,-35,95], hook_latch_l:[-55,-35,95], idler_r:[45,0,105], idler_l:[-45,0,105], crossbar:[0,0,85], drive_bracket:[0,0,95], hook_servo:[0,0,105], trolley:[0,0,115] },
@@ -214,8 +259,8 @@ button:disabled{opacity:.4;cursor:default}
   ];
 
   const F5 = new Set(['deck','side_l','side_r']);
-  const F3 = new Set(['ceiling','lift_guide','lift_hood','tier1_floor','tier1_front','tier1_guide_l','tier1_guide_r','hopper_back','hopper_floor','funnel_l','funnel_r','chute_servo_plate']);
-  const P3 = new Set(['bracket_fl','bracket_fr','bracket_bl','bracket_br','roller','roller1','roller2','pulley0','pulley1','pulley2','scoop','intake_bracket','tier1_gate','tier1_ramp','tier1_link_rod','chute','chute_arm','chute_rod','chute_hinge_l','chute_hinge_r','link_lo','link_hi','holder','winch_spool','ratchet_gear','ratchet_pawl','hook_r','hook_l','hook_latch_l','hook_latch_r','drive_bracket','climb_bracket']);
+  const F3 = new Set(['ceiling','tier1_back','tier1_floor','tier1_front','tier1_guide_l','tier1_guide_r','hopper_back','hopper_floor','funnel_l','funnel_r','chute_servo_plate']);
+  const P3 = new Set(['bracket_fl','bracket_fr','bracket_bl','bracket_br','caster_mount_l','caster_mount_r','roller','intake_bracket','tier1_ramp','chute','chute_arm','chute_rod','chute_hinge_l','chute_hinge_r','link_lo','link_hi','holder','flag_sg90_mount','flag_jaw_l','flag_jaw_r','rack','rack_l','pinion','pinion_l','hook_r','hook_l','hook_latch_l','hook_latch_r','drive_bracket','climb_bracket','climb_bracket_l']);
   const matClass = n => F5.has(n) ? '' : F3.has(n) ? 'f3' : P3.has(n) ? 'p3' : 'el';
   const matLabel = n => F5.has(n) ? 'Formex 5mm' : F3.has(n) ? 'Formex 3mm' : P3.has(n) ? 'In 3D (PLA/PETG)' : 'Điện tử / Cơ khí';
 
@@ -232,10 +277,11 @@ button:disabled{opacity:.4;cursor:default}
   const dotsEl = document.getElementById('dots');
   dotsEl.innerHTML = STEPS.map((_, i) => `<button type="button" data-s="${i+1}">${i+1}</button>`).join('');
 
-  // Load 3D model m/robot
+  // Load 3D model m/robot or m/robot2w
+  const modelBase = is2W ? 'm/robot2w' : 'm/robot';
   const vmsg = document.getElementById('vmsg');
-  const meta = await (await fetch('m/robot.json')).json();
-  const txt = await (await fetch('m/robot.txt')).text();
+  const meta = await (await fetch(modelBase + '.json')).json();
+  const txt = await (await fetch(modelBase + '.txt')).text();
   const bin = atob(txt.trim());
   const buf = new Uint8Array(bin.length);
   for (let k = 0; k < bin.length; k++) buf[k] = bin.charCodeAt(k);
@@ -245,8 +291,8 @@ button:disabled{opacity:.4;cursor:default}
   const I = new Uint32Array(buf.buffer, V * 24, T3);
 
   const canvas = document.querySelector('#viewer canvas');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   const scene = new THREE.Scene();
@@ -429,12 +475,13 @@ button:disabled{opacity:.4;cursor:default}
 
   let last = 0;
   function loop(t) {
+    requestAnimationFrame(loop);
+    if (document.hidden) { last = t; return; }
     const dt = Math.min(0.05, (t - last) / 1000 || 0);
     last = t;
     if (animT < 1) { animT = Math.min(1, animT + dt * 1.8); applyScene(); }
     if (controls.update()) need = true;
     if (need) { renderer.render(scene, camera); need = false; }
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 })();

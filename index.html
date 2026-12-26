@@ -159,8 +159,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <div>
       <ul class="facts">
         <li><span class="acc">Mũi ăn &amp; nhả bóng gọn sạch (KHÔNG còn cửa đập vào servo!):</span> Bỏ hoàn toàn cửa lật xanh dương hay va chạm vào servo cờ; dùng <b>vách chắn cố định trên</b> + <b>roller mũi đơn (S1)</b> tự hãm bóng khi dừng + <b>thành chắn cam cao 42 mm hai bên dốc</b> → bóng không bao giờ vương vãi!</li>
-        <li><span class="acc">Kẹp cờ 2 hàm khóa 360° — Kéo mở bằng dây dù nối servo S2:</span> 2 hàm kẹp xoay trên <b>2 chốt bản lề thép M3</b> trong khe hở riêng (0 cắt nhau!), kéo bung rộng <b>±36°</b> bằng <b>dây dù đỏ nối trực tiếp tay đối diện servo S2</b> (nhấn <code>□</code> mở bất cứ lúc nào, vẫn giữ đúng 5/5 servo Luật V4!).</li>
-        <li><span class="acc">Tương tác 3D:</span> Kéo <b>Nâng thanh răng (0–240 mm)</b>, bấm <b>Thử cắm cờ</b> (nhìn rõ 2 chốt thép + dây kéo đỏ + 2 hàm kẹp mở không cắt nhau!), bật <b>Hút bóng (S1)</b> / <b>Nhả bóng (Đảo S1)</b> hoặc <b>Khung luật 300×300×850</b>.</li>
+        <li><span class="acc">Cờ trên Bản 1 (4W) vs Bản 2 (2W):</span> <b>Bản 1 (4 Bánh)</b> dùng <b>càng chữ U 1 khối + đệm mút EVA</b> (không cần servo nhỏ, cắm đáy lỗ Ø45 rồi lùi xe 6 cm tự trượt ra); <b>Bản 2 (2 Bánh)</b> dư cổng nên gắn hẳn <b>servo xanh SG90 (S3) riêng biệt ngay trên đầu tay cờ</b> kẹp/mở 2 hàm bản lề thép!</li>
+        <li><span class="acc">Tương tác 3D mượt (không lag):</span> Tự tạm dừng GPU khi cuộn qua phần khác, dùng chung 1 WebGL context khi đổi Bản 1 ↔ Bản 2. Kéo <b>Nâng thanh răng</b>, bấm <b>Thử cắm cờ</b> hoặc <b>Khung luật 300×300×850</b>.</li>
       </ul>
     </div>
   </div>
@@ -239,20 +239,23 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <h2>Chơi thử trận đấu 3D (FAnRoC Sim)</h2>
       <p>Lái thử robot Advance trên sân 3D có vật lý bóng thật, chế độ <strong>Xem demo</strong> và <strong>Học chơi 7 bước</strong> (hút tầng 1, xả cho Human, nạp tầng 2 đổ rãnh núi, cắm cờ và leo xà).</p>
     </div>
-    <a class="btn ghost" href="sim.html?v=10" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
+    <a class="btn ghost" href="sim.html?v=11" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
   </div>
-  <iframe class="frame sim" src="sim.html?v=10" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
+  <iframe class="frame sim" src="sim.html?v=11" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
 </div></section>
 
 <section class="band alt" id="huongdan"><div class="wrap">
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between">
     <div>
-      <h2>Sách hướng dẫn lắp ráp 3D kiểu LEGO (12 bước tương tác)</h2>
-      <p>Cập nhật theo đúng bản robot mới nhất (3 roller sau, cửa xả tầng 1, phễu tầng 2, 2 ray trượt thanh răng). Xoay 360° trực tiếp, bấm <strong>↔ Tách rời / 🧲 Lắp vào</strong> hoặc <strong>▶ Tự lắp / ◀ Tự tháo</strong>.</p>
+      <h2>Sách hướng dẫn lắp ráp 3D kiểu LEGO (Cả Bản 1 &amp; Bản 2 — 12 bước)</h2>
+      <p>Đã có đầy đủ sách 12 bước tương tác cho cả <strong>Bản 1 (4 Bánh Mecanum)</strong> lẫn <strong>Bản 2 (2 Bánh — 2 Thanh Răng 20 kg + SG90 Kẹp Cờ)</strong>. Bấm chuyển phiên bản ngay trên thanh đầu sách hoặc ở đầu trang!</p>
     </div>
-    <a class="btn ghost" href="guide.html?v=3" target="_blank" rel="noopener">Mở sách toàn màn hình ↗</a>
+    <div class="btn-row">
+      <a class="btn ghost" href="guide.html?var=4w&v=4" target="_blank" rel="noopener">Mở sách Bản 1 (4W) ↗</a>
+      <a class="btn" href="guide.html?var=2w&v=4" target="_blank" rel="noopener">Mở sách Bản 2 (2W) ↗</a>
+    </div>
   </div>
-  <iframe class="frame guide" src="guide.html?v=3" title="Hướng dẫn lắp robot advance" loading="lazy"></iframe>
+  <iframe class="frame guide" id="guideFrame" src="guide.html?var=4w&v=4" title="Hướng dẫn lắp robot advance" loading="lazy"></iframe>
 </div></section>
 
 <section class="band" id="video"><div class="wrap">
@@ -423,7 +426,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="viewer.js?v=11"></script>
+<script src="viewer.js?v=12"></script>
 <script>
 (() => {
   const root = document.documentElement;
@@ -449,6 +452,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
         ? 'Đang xem: 2 Bánh (2 TT lái + TT roller + TT chạy xà · SG90 kẹp cờ riêng + 2 MG996R kéo 2 thanh răng 20 kg!)'
         : 'Đang xem: 4 Bánh Mecanum (4 TT bánh đi ngang 360° + 5 Servo)';
       if (window.switchAdvVariant) window.switchAdvVariant(is2w ? 'm/robot2w' : 'm/robot');
+      const gf = document.getElementById('guideFrame');
+      if (gf) gf.src = is2w ? 'guide.html?var=2w&v=4' : 'guide.html?var=4w&v=4';
     };
     b4.addEventListener('click', () => setVar(false));
     b2.addEventListener('click', () => setVar(true));

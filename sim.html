@@ -205,7 +205,7 @@ for(const k in BARS){const B=BARS[k];const t=(600-B.a[1])/(B.b[1]-B.a[1]);B.div=
 /* ---------- renderer ---------- */
 const canvas=$('c');
 const ren=new T.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio,mobile?1.25:1.75));
+ren.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.15:1.4));
 const scene=new T.Scene();scene.background=new T.Color(0x0e1013);
 scene.fog=new T.Fog(0x0e1013,6000,14000);
 const cam=new T.PerspectiveCamera(55,1,10,30000);
@@ -942,13 +942,13 @@ const boot=d=>{if(d&&d.alliance){alliance=d.alliance;mode=d.mode||mode;S.camMode
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 save();
 
-let last=performance.now();
-function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
-  if(!paused&&!S.ended){const n=2;for(let i=0;i<n;i++)step(dt/n)}
-  else if(paused){S.th+=0;}
+let last=performance.now(), idleAcc=0;
+function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return}
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(paused){idleAcc+=dt;if(idleAcc<0.06)return;orbitIdle(idleAcc);idleAcc=0;ren.render(scene,cam);return}
+  if(!S.ended){const n=2;for(let i=0;i<n;i++)step(dt/n)}
   syncRobot();drawBalls();hud();updateCam(dt);
-  if(paused){orbitIdle(dt)}
-  ren.render(scene,cam);requestAnimationFrame(loop)}
+  ren.render(scene,cam)}
 function orbitIdle(dt){const t=performance.now()/1000*0.12;const p=new T.Vector3(Math.sin(t)*3200,1900,Math.cos(t)*3200);cam.position.copy(p);cam.lookAt(0,0,0)}
 }
 </script>
