@@ -1,89 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 650" font-family="Inter, Arial, sans-serif" font-size="13.5">
-<rect width="980" height="650" fill="#ffffff"/>
-<text x="24" y="34" font-size="20" font-weight="700" fill="#14181a">Sơ đồ đi dây Robot Advance FAnRoC — Mạch ThingBot Mèo (Core + Shield)</text>
-<text x="24" y="57" fill="#b45309" font-weight="600">Nguồn ThingBotShield tối đa 9V → Dùng 2 pin 18650 nối tiếp (7,4V, xả ≥ 15A) + Motor trục vít JGY-370 bản 6V (30–40 RPM) cắm thẳng M4!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" font-family="Inter, Arial, sans-serif" font-size="13.5">
+<rect width="980" height="660" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#14181a">Sơ đồ đi dây Robot Advance V2 (Full Luật V4) — Mạch ThingBot Mèo</text>
+<text x="24" y="57" fill="#15803d" font-weight="600">100% đúng Luật Robotics V4: 4/4 Động cơ DC TT vàng (4 bánh Mecanum) + 5/5 Servo MG996R + 2×18650 (7,4V ≤ 9V) cắm thẳng ThingBot!</text>
 
 <!-- Center ThingBot Mèo -->
-<rect x="340" y="105" width="290" height="415" rx="14" fill="#1d6838" stroke="#144927" stroke-width="2.5"/>
-<text x="485" y="142" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">Mạch ThingBot Mèo</text>
-<text x="485" y="164" text-anchor="middle" fill="#d3f0dc" font-size="13">ESP32-C3 + Shield (4 Motor + 5 Servo)</text>
-<rect x="430" y="176" width="110" height="24" rx="5" fill="#0f3d20"/>
-<text x="485" y="192" text-anchor="middle" fill="#b7e4c7" font-size="11.5" font-weight="600">USB Type-C (ThingBlock)</text>
+<rect x="340" y="102" width="290" height="425" rx="14" fill="#1d6838" stroke="#144927" stroke-width="2.5"/>
+<text x="485" y="138" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">Mạch ThingBot Mèo</text>
+<text x="485" y="160" text-anchor="middle" fill="#d3f0dc" font-size="13">ESP32-C3 + Shield (4 Motor + 5 Servo)</text>
+<rect x="424" y="172" width="122" height="24" rx="5" fill="#0f3d20"/>
+<text x="485" y="188" text-anchor="middle" fill="#b7e4c7" font-size="11.5" font-weight="600">USB Type-C · ThingBlock</text>
 
-<!-- Left Ports: M1..M4 -->
+<!-- Left Ports: M1..M4 + I2C -->
 <g fill="#fff" font-weight="700" font-size="13">
-  <rect x="352" y="220" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="238" text-anchor="middle">M1</text>
-  <rect x="352" y="280" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="298" text-anchor="middle">M2</text>
-  <rect x="352" y="340" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="358" text-anchor="middle">M3</text>
-  <rect x="352" y="400" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="418" text-anchor="middle">M4</text>
+  <rect x="352" y="216" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="234" text-anchor="middle">M1</text>
+  <rect x="352" y="276" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="294" text-anchor="middle">M2</text>
+  <rect x="352" y="336" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="354" text-anchor="middle">M3</text>
+  <rect x="352" y="396" width="46" height="26" rx="4" fill="#b91c1c"/><text x="375" y="414" text-anchor="middle">M4</text>
+  <rect x="352" y="454" width="66" height="24" rx="4" fill="#0284c7"/><text x="385" y="470" text-anchor="middle" font-size="11.5">I2C / IO</text>
 </g>
 <!-- Right Ports: S1..S5 + PS2 + Power -->
 <g fill="#fff" font-weight="700" font-size="12">
-  <rect x="566" y="212" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="227" text-anchor="middle">S1</text>
-  <rect x="566" y="246" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="261" text-anchor="middle">S2</text>
-  <rect x="566" y="280" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="295" text-anchor="middle">S3</text>
-  <rect x="566" y="314" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="329" text-anchor="middle">S4</text>
-  <rect x="566" y="348" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="363" text-anchor="middle">S5</text>
-  <rect x="546" y="392" width="72" height="26" rx="4" fill="#2563eb"/><text x="582" y="409" text-anchor="middle">PS2 (6p)</text>
-  <rect x="526" y="446" width="92" height="34" rx="5" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/><text x="572" y="467" text-anchor="middle" fill="#fde68a">+ / - (5–9V)</text>
+  <rect x="566" y="210" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="225" text-anchor="middle">S1</text>
+  <rect x="566" y="244" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="259" text-anchor="middle">S2</text>
+  <rect x="566" y="278" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="293" text-anchor="middle">S3</text>
+  <rect x="566" y="312" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="327" text-anchor="middle">S4</text>
+  <rect x="566" y="346" width="52" height="22" rx="4" fill="#d97706"/><text x="592" y="361" text-anchor="middle">S5</text>
+  <rect x="546" y="390" width="72" height="26" rx="4" fill="#2563eb"/><text x="582" y="407" text-anchor="middle">PS2 (6p)</text>
+  <rect x="526" y="444" width="92" height="34" rx="5" fill="#111827" stroke="#fbbf24" stroke-width="1.5"/><text x="572" y="465" text-anchor="middle" fill="#fde68a">+ / - (5–9V)</text>
 </g>
-<text x="485" y="505" text-anchor="middle" fill="#d3f0dc" font-size="12">Dùng đủ 4/4 Motor + 5/5 Servo</text>
+<text x="485" y="510" text-anchor="middle" fill="#d3f0dc" font-size="12">4/4 DC TT + 5/5 Servo · Không driver ngoài</text>
 
-<!-- Left Devices -->
-<g fill="#f1f5f9" stroke="#475569" stroke-width="1.5">
-  <rect x="24" y="130" width="248" height="58" rx="8"/>
-  <rect x="24" y="218" width="248" height="58" rx="8"/>
-  <rect x="24" y="308" width="248" height="62" rx="8"/>
-  <rect x="24" y="400" width="248" height="72" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+<!-- Left Devices: 4x DC TT Mecanum + Optional Color Sensor -->
+<g fill="#fefce8" stroke="#ca8a04" stroke-width="1.5">
+  <rect x="24" y="122" width="248" height="56" rx="8"/>
+  <rect x="24" y="194" width="248" height="56" rx="8"/>
+  <rect x="24" y="266" width="248" height="56" rx="8"/>
+  <rect x="24" y="338" width="248" height="56" rx="8"/>
 </g>
+<rect x="24" y="416" width="248" height="62" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
 <g fill="#0f172a" font-weight="600">
-  <text x="38" y="155">Motor TT Trái (Bánh Omni)</text><text x="38" y="174" font-size="11.5" fill="#475569" font-weight="400">Cổng M1 trên ThingBotShield</text>
-  <text x="38" y="243">Motor TT Phải (Bánh Omni)</text><text x="38" y="262" font-size="11.5" fill="#475569" font-weight="400">Cổng M2 trên ThingBotShield</text>
-  <text x="38" y="334">Motor 25GA-370 (6V, ~350 RPM)</text><text x="38" y="354" font-size="11.5" fill="#475569" font-weight="400">Quay 3 roller hút bóng phía sau</text>
-  <text x="38" y="424">Motor Trục Vít JGY-370 (Bản 6V)</text><text x="38" y="443" font-size="11.5" fill="#9a3412" font-weight="600">30–40 RPM • Leo xà tự khóa khi ngắt điện</text>
-  <text x="38" y="460" font-size="11" fill="#475569" font-weight="400">Chạy 7,4V trực tiếp cực khỏe (dư 2,5× lực)</text>
+  <text x="38" y="146">M1: DC TT 1:48 — Trước Trái (FL)</text><text x="38" y="165" font-size="11.5" fill="#713f12" font-weight="400">Bánh Mecanum 65 mm • Nên dùng bản nhông kim loại</text>
+  <text x="38" y="218">M2: DC TT 1:48 — Trước Phải (FR)</text><text x="38" y="237" font-size="11.5" fill="#713f12" font-weight="400">Bánh Mecanum 65 mm • Chạy ngang, chéo 360°</text>
+  <text x="38" y="290">M3: DC TT 1:48 — Sau Trái (BL)</text><text x="38" y="309" font-size="11.5" fill="#713f12" font-weight="400">Bánh Mecanum 65 mm • Tốc độ ~0,66 m/s ở 7,4V</text>
+  <text x="38" y="362">M4: DC TT 1:48 — Sau Phải (BR)</text><text x="38" y="381" font-size="11.5" fill="#713f12" font-weight="400">Bánh Mecanum 65 mm • Đủ 4/4 động cơ TT theo V4</text>
+  <text x="38" y="441">Cảm biến màu TCS34725 (Tuỳ chọn)</text><text x="38" y="460" font-size="11.5" fill="#0369a1" font-weight="400">Luật V4 không giới hạn cảm biến • Lọc Xanh/Cam</text>
 </g>
-<g stroke="#dc2626" stroke-width="3" fill="none">
-  <path d="M272 159 H308 V233 H352"/>
-  <path d="M272 247 H298 V293 H352"/>
-  <path d="M272 339 H298 V353 H352"/>
-  <path d="M272 436 H308 V413 H352"/>
+<g stroke="#dc2626" stroke-width="2.8" fill="none">
+  <path d="M272 150 H312 V229 H352"/>
+  <path d="M272 222 H302 V289 H352"/>
+  <path d="M272 294 H292 V349 H352"/>
+  <path d="M272 366 H302 V409 H352"/>
 </g>
+<path d="M272 447 H312 V466 H352" stroke="#0284c7" stroke-width="2.5" fill="none"/>
 
 <!-- Right Devices: 5 Servos + PS2 + Battery -->
 <g fill="#f1f5f9" stroke="#475569" stroke-width="1.5">
-  <rect x="698" y="106" width="258" height="44" rx="7"/>
-  <rect x="698" y="160" width="258" height="44" rx="7"/>
-  <rect x="698" y="214" width="258" height="44" rx="7"/>
-  <rect x="698" y="268" width="258" height="44" rx="7"/>
-  <rect x="698" y="322" width="258" height="44" rx="7"/>
-  <rect x="698" y="384" width="258" height="50" rx="8"/>
-  <rect x="698" y="450" width="258" height="72" rx="8" fill="#fefce8" stroke="#ca8a04"/>
+  <rect x="698" y="102" width="258" height="44" rx="7"/>
+  <rect x="698" y="156" width="258" height="44" rx="7"/>
+  <rect x="698" y="210" width="258" height="44" rx="7"/>
+  <rect x="698" y="264" width="258" height="44" rx="7" fill="#fff7ed" stroke="#ea580c"/>
+  <rect x="698" y="318" width="258" height="44" rx="7" fill="#fff7ed" stroke="#ea580c"/>
+  <rect x="698" y="380" width="258" height="48" rx="8"/>
+  <rect x="698" y="444" width="258" height="74" rx="8" fill="#fefce8" stroke="#ca8a04"/>
 </g>
-<g fill="#0f172a" font-weight="600" font-size="13">
-  <text x="712" y="132">S1: SG90 — Cửa xả tầng 1 (176 mm)</text>
-  <text x="712" y="186">S2: MG996R — Máng đổ tầng 2</text>
-  <text x="712" y="240">S3: MG996R — Tay cắm cờ bình hành</text>
-  <text x="712" y="294">S4: SG90 — Ngón kẹp nhả cán cờ</text>
-  <text x="712" y="348">S5: MG996R 360° — Chạy dọc xà</text>
-  <text x="712" y="414">Receiver PS2 (cắm thẳng 6 chân)</text>
-  <text x="712" y="474">2 Pin 18650 nối tiếp (7,4 V)</text>
-  <text x="712" y="493" font-size="11.5" fill="#854d0e" font-weight="400">Chọn cell xả cao ≥ 15A (VTC6 / 25R)</text>
-  <text x="712" y="510" font-size="11.5" fill="#b91c1c" font-weight="600">KHÔNG cắm 3S (12V) vào ThingBot!</text>
+<g fill="#0f172a" font-weight="600" font-size="12.5">
+  <text x="710" y="128">S1: MG996R 360° — 3 Roller hút bóng</text>
+  <text x="710" y="182">S2: MG996R 180° — Máng T2 &amp; Cửa T1</text>
+  <text x="710" y="236">S3: MG996R 180° — Tay cờ ống U tự nhả</text>
+  <text x="710" y="290">S4: MG996R 360° — Tời leo xà + bánh cóc</text>
+  <text x="710" y="344">S5: MG996R 360° — Con lăn chạy xà (+0.20)</text>
+  <text x="710" y="409">Receiver PS2 (cắm thẳng 6 chân)</text>
+  <text x="710" y="468">2 Pin 18650 nối tiếp trong khay (7,4 V)</text>
+  <text x="710" y="487" font-size="11.5" fill="#854d0e" font-weight="400">Cell xả cao ≥ 15A + công tắc nguồn đỏ</text>
+  <text x="710" y="505" font-size="11.5" fill="#b91c1c" font-weight="600">Không hàn cực pin • Không dùng mạch hạ áp!</text>
 </g>
 <g stroke="#d97706" stroke-width="2.5" fill="none">
-  <path d="M618 223 H652 V128 H698"/>
-  <path d="M618 257 H660 V182 H698"/>
-  <path d="M618 291 H668 V236 H698"/>
-  <path d="M618 325 H660 V290 H698"/>
-  <path d="M618 359 H652 V344 H698"/>
+  <path d="M618 221 H652 V124 H698"/>
+  <path d="M618 255 H660 V178 H698"/>
+  <path d="M618 289 H668 V232 H698"/>
+  <path d="M618 323 H660 V286 H698"/>
+  <path d="M618 357 H652 V340 H698"/>
 </g>
-<path d="M618 405 H698" stroke="#2563eb" stroke-width="3" fill="none"/>
-<path d="M618 463 H658 V486 H698" stroke="#111827" stroke-width="3.5" fill="none"/>
+<path d="M618 403 H698" stroke="#2563eb" stroke-width="3" fill="none"/>
+<path d="M618 461 H658 V482 H698" stroke="#111827" stroke-width="3.5" fill="none"/>
 
 <!-- Bottom Safety Box -->
-<rect x="24" y="544" width="932" height="86" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
-<text x="40" y="568" font-weight="700" fill="#0f172a">Lưu ý an toàn nguồn &amp; cơ khí khi lắp thật:</text>
-<text x="40" y="589" fill="#334155">1. Mọi servo S1–S5 cắm đúng chiều GND (Nâu) – 5V (Đỏ) – Tín hiệu (Vàng). Không chạy đồng thời 3 servo MG996R khi đang leo xà.</text>
-<text x="40" y="610" fill="#334155">2. Bắt buộc lót nẹp nhôm/mica 2 mm mặt trong vách Formex 5 mm tại hàng ốc ray trượt &amp; dùng thanh nhôm vuông cho thanh ngang móc!</text>
+<rect x="24" y="544" width="932" height="94" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="40" y="568" font-weight="700" fill="#0f172a">Kiểm tra tuân thủ Luật Robotics V4 (FAnRoC 2026–2027):</text>
+<text x="40" y="589" fill="#334155">1. Mọi động cơ, servo, cảm biến và pin cắm thẳng ThingBot — KHÔNG dùng L298N, KHÔNG dùng mạch tăng/hạ áp, KHÔNG dùng lò xo phóng leo xà.</text>
+<text x="40" y="610" fill="#334155">2. Tời S4 (MG996R 360°, 9,4 kg·cm) có bánh cóc cơ học khóa cứng khi tắt nguồn 5 giây cuối; con lăn S5 kéo robot từ Khu vực Đất (+0.10) sang Nước (+0.20).</text>
+<text x="40" y="630" fill="#334155">3. Servo S2 dùng thanh liên động có rãnh trượt: góc 90° đóng kín, 90°→165° đổ Máng Tầng 2 (Rãnh 3/2/1), 90°→20° bật Cửa Xả Tầng 1 rộng 176 mm.</text>
 </svg>

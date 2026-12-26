@@ -1,14 +1,14 @@
-// Upgraded interactive 3D viewer for Robot Advance FAnRoC 2026–2027 (Open-Source MIT)
+// Upgraded interactive 3D viewer for Robot Advance V2 FAnRoC 2026–2027 (Full Luật V4 · Open-Source MIT)
 (() => {
-  const CAR = ['rack', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
+  const CAR = ['slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
   const MID = ['slide_mid_r', 'slide_mid_l'];
   const ROLL = [0, 1, 2].map(k => [k ? 'roller' + k : 'roller', 'bands' + k, 'axle' + k, 'pulley' + k]);
   const AXIS = [0, -0.087347, 0.996178];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'lift_guide', 'lift_hood', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'tier1_gate', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'latch', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
-  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_l']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
+  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
     if (FORMEX5.has(n)) return 'formex5';
@@ -137,17 +137,30 @@
       });
     }
 
-    // Pinion turns as rack moves (56.5 mm per revolution)
-    let pin = null;
-    if (parts.pinion) {
-      const box = new THREE.Box3().setFromObject(parts.pinion.children[0]);
-      const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
-      pin = new THREE.Group();
-      pin.position.copy(cc);
-      root.add(pin);
-      root.remove(parts.pinion);
-      parts.pinion.position.sub(cc);
-      pin.add(parts.pinion);
+    // Winch spool + ratchet gear rotate together as climb moves (75.4 mm belt per rev)
+    let winchPiv = null;
+    if (parts.winch_spool) {
+      winchPiv = new THREE.Group();
+      winchPiv.position.set(123, 16.0, 330.0);
+      root.add(winchPiv);
+      for (const wn of ['winch_spool', 'ratchet_gear']) {
+        if (!parts[wn]) continue;
+        root.remove(parts[wn]);
+        parts[wn].position.set(-123, -16.0, -330.0);
+        winchPiv.add(parts[wn]);
+      }
+    }
+    let beltMesh = parts.climb_belt ? parts.climb_belt.children[0] : null;
+
+    // Luật V4 Legal Start Bounding Box (300 x 300 x 850 mm wireframe)
+    let legalBox = null;
+    if (isAdv) {
+      const boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(300, 300, 850));
+      const boxMat = new THREE.LineBasicMaterial({ color: 0x06b6d4 });
+      legalBox = new THREE.LineSegments(boxGeo, boxMat);
+      legalBox.position.set(0, -22, 425);
+      legalBox.visible = false;
+      root.add(legalBox);
     }
 
     // Tier 1 gate pivot
@@ -190,30 +203,31 @@
     if (isAdv) {
       wireGroup = new THREE.Group();
       const addWire = (pts, col, r = 1.6) => wireGroup.add(new THREE.Mesh(buildTube(pts, r), wireMat(col)));
-      // Power (+7.4V red & GND black): battery (-54,-37,35) -> power_switch (-92,-80,61) -> board (-36,-35,146)
-      addWire([[-78,-42,36],[-92,-56,42],[-92,-76,60]], 0xdc2626, 2.2);
-      addWire([[-92,-76,64],[-92,-62,102],[-92,-44,144],[-38,-38,146]], 0xdc2626, 2.2);
-      addWire([[-74,-34,36],[-90,-34,76],[-90,-34,143],[-38,-32,146]], 0x111827, 2.2);
+      // Power (+7.4V red & GND black): 2x18650 battery (-36,-15,58) -> power_switch (-92,-80,61) -> ThingBot board (-36,-35,146)
+      addWire([[-58,-22,58],[-90,-52,60],[-92,-76,61]], 0xdc2626, 2.2);
+      addWire([[-92,-76,65],[-92,-62,102],[-92,-44,144],[-38,-38,146]], 0xdc2626, 2.2);
+      addWire([[-54,-12,58],[-90,-26,82],[-90,-34,143],[-38,-32,146]], 0x111827, 2.2);
       // PS2 6-pin ribbon: board (+38,-22,147) -> receiver (+58,-22,147)
       addWire([[38,-22,147],[48,-22,147],[58,-22,147]], 0x2563eb, 2.0);
-      // M1 (motor_l: -102,57,52) & M2 (motor_r: +102,57,52) hugging inner walls X=±92
-      addWire([[-38,  0,145],[-92, 12,143],[-92, 44,100],[-96, 56, 62]], 0xef4444, 1.6);
-      addWire([[ 38,  0,145],[ 92, 12,143],[ 92, 44,100],[ 96, 56, 62]], 0xef4444, 1.6);
-      // M3 (intake_motor: -108,88,90) hugging left wall
-      addWire([[-38, -6,145],[-92, 16,143],[-92, 68,118],[-102, 86, 92]], 0xf97316, 1.8);
-      // M4 (climb_motor JGY-370: +122,28,303) hugging right wall up to motor
-      addWire([[ 38, -8,146],[ 92, 10,152],[ 92, 24,240],[ 96, 28,292],[118, 28,300]], 0xf97316, 2.0);
-      // S1 (gate_servo: 78,-80,114) tucked under front-right shelf
-      addWire([[ 38,-44,145],[ 84,-56,142],[ 84,-76,124]], 0xeab308, 1.4);
-      // S2 (chute_servo: -35,-118,203) neat loop up to chute servo
+      // M1..M4: 4x DC TT 1:48 Mecanum motors (FL, FR, BL, BR) neatly hugging inner walls X=±92
+      addWire([[-38,-14,145],[-92,-28,140],[-92,-56, 70],[-100,-68, 32]], 0xef4444, 1.5); // M1 FL
+      addWire([[ 38,-14,145],[ 92,-28,140],[ 92,-56, 70],[ 100,-68, 32]], 0xef4444, 1.5); // M2 FR
+      addWire([[-38,  0,145],[-92, 16,140],[-92, 52, 72],[-100, 62, 32]], 0xf97316, 1.5); // M3 BL
+      addWire([[ 38,  0,145],[ 92, 16,140],[ 92, 52, 72],[ 100, 62, 32]], 0xf97316, 1.5); // M4 BR
+      // S1 (intake_servo MG996R 360: -112,88,90) hugging left inner wall
+      addWire([[-38, -6,146],[-92, 18,143],[-92, 68,112],[-106, 86, 92]], 0xeab308, 1.5);
+      // S2 (chute_servo MG996R 180 dual-linkage: -35,-118,203)
       addWire([[-22,-48,147],[-32,-84,158],[-35,-112,188]], 0xeab308, 1.5);
-      // S3 (flag_servo: -86,-114,169) & S4 (latch_servo: -61,-150,351 routed up along parallelogram arm!)
+      // S3 (flag_servo MG996R 180: -86,-114,169)
       addWire([[-38,-44,146],[-84,-68,150],[-86,-106,168]], 0xeab308, 1.5);
-      addWire([[-38,-48,147],[-92,-88,162],[-108,-122,210],[-108,-124,300],[-104,-132,358],[-68,-148,354]], 0xfacc15, 1.4);
-      // S5 (hook_servo dynamic cable!)
+      // S4 (winch_servo MG996R 360 + ratchet: +121,34,308) hugging right wall
+      addWire([[ 38, -8,146],[ 92, 12,152],[ 92, 26,248],[ 96, 32,298],[114, 34,306]], 0xfacc15, 1.6);
+      // S5 (hook_servo MG996R 360 bar-trolley dynamic cable!)
       s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
       wireGroup.add(s5WireMesh);
       updateS5Wire(0);
+      // Optional TCS34725 color sensor I2C wire
+      addWire([[0, 2, 145], [0, 20, 140], [0, 30, 128]], 0x0ea5e9, 1.3);
       root.add(wireGroup);
     }
 
@@ -303,7 +317,12 @@
         const s = +climb.value;
         for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
         for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
-        if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
+        if (winchPiv) winchPiv.rotation.x = (s / 75.4) * Math.PI * 2;
+        if (beltMesh) {
+          const baseH = 88.0;
+          beltMesh.scale.z = (baseH + s) / baseH;
+          beltMesh.position.z = 330.0 * (1 - beltMesh.scale.z);
+        }
         updateS5Wire(s);
         need = true;
       });
@@ -340,6 +359,12 @@
         wireGroup.visible = !wireGroup.visible;
         b.textContent = wireGroup.visible ? 'Ẩn dây điện 3D' : 'Hiện dây điện 3D';
         b.classList.toggle('active', wireGroup.visible);
+        need = true;
+      }
+      if (a === 'legal' && legalBox) {
+        legalBox.visible = !legalBox.visible;
+        b.textContent = legalBox.visible ? 'Ẩn khung luật V4' : 'Khung luật 300×300×850';
+        b.classList.toggle('active', legalBox.visible);
         need = true;
       }
       if (a === 'filter') {

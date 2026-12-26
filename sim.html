@@ -117,7 +117,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 <div id="menu">
   <div class="box">
     <h1>FAnRoC <span>Rừng Xanh</span> Sim</h1>
-    <p>Lái con robot advanced trên sân Robotics 2026–2027: gom bóng, đưa bóng cam về Khu vực Chữa Cháy, đổ Mầm Cây lên rãnh núi, cắm cờ và leo Thang Cứu Hỏa. Robot giống bản 3D, có 2 tầng. Tầng 1 ở dưới: 3 roller dây thun ở đuôi, lùi vào bóng là bóng vào tầng 1, bóng xanh cam lẫn lộn. Về ô Xuất phát giữ Xả tầng 1, cửa xanh dương bật lên, bóng lăn ra cho Human Player phân loại. Tầng 2 ở trên: Human thả bóng đã phân loại vào phễu ở ô Tiếp tế, robot chạy tới núi mở máng đổ lên rãnh. Leo xà bằng 2 ray trượt có móc, motor trục vít giữ khi mất điện. Bóng chạy theo vật lý: lăn trên sàn nghiêng, chạm nhau, đứng lệch là rơi ra ngoài.</p>
+    <p>Lái con <b>Robot Advance V2 (Full Luật V4)</b> trên sân Robotics 2026–2027: <b>4 bánh Mecanum (4/4 DC TT vàng)</b> đi ngang/chéo cực nhanh (phím <b>Q/C</b>), 3 roller hút bóng vào tầng 1, cửa rộng 176 mm + dốc cam xả bóng cho Human Player lọc, phễu tầng 2 đổ đủ <b>3 rãnh núi (+5/+10/+15đ)</b>, tay cờ ống U tự nhả <b>(+40đ phủ xanh)</b> và <b>tời bánh cóc MG996R</b> giữ cứng 5 giây khi tắt nguồn + chạy dọc xà sang <b>Khu vực Nước (+0.20×)</b>.</p>
     <div class="lab">Liên minh</div>
     <div class="choices" id="allianceChoices">
       <button class="choice sel" data-v="red"><b style="color:var(--red)">Đỏ</b><small>Xuất phát bên trái, xà bên trái</small></button>
@@ -302,16 +302,16 @@ for(let k=0;k<3;k++){const g=new T.Group();g.position.copy(P(0,95,37+37*k));lean
   for(let j=0;j<4;j++){const st=new T.Mesh(new T.BoxGeometry(162,3,3),M(0x1f2024));const a2=j/4*Math.PI;st.position.set(0,Math.cos(a2)*17,Math.sin(a2)*17);g.add(st)}rollers.push(g)}
 for(let k=0;k<2;k++)for(const off of [-12.5,12.5])rb(101,104,95+off-1,95+off+1,37+37*k,74+37*k,0xc0392b);
 {const sc=new T.Mesh(new T.CylinderGeometry(55,55,164,16,1,true,Math.PI*1.15,Math.PI*0.35),new T.MeshLambertMaterial({color:0xff8a1f,side:T.DoubleSide}));sc.rotation.z=Math.PI/2;sc.position.copy(P(0,95,37));lean.add(sc)}
-rb(-152,-99,83,107,62,86,0x9aa1a9);
-rb(-45,45,-81,25,6,10,0xecebe6).visible=false;
-for(const x of [-108,108]){const c=new T.Mesh(new T.SphereGeometry(6.4,8,6),M(0xd9dde3));c.position.copy(P(x,-95,6.4));lean.add(c);rb(x-7,x+7,-111,-79,7,13.75,DARK)}
-rb(-40,40,-62,-8,133,149,0x1f6f3f);rb(-92,-15,-46,-24,18.75,40,0x1d1f23);rb(45,75,-45,-25,133,151,0x222);
-// drive: TT motors upright at back corners, omni wheels
+// S1: MG996R 360 intake servo (replaces illegal DC intake motor)
+rb(-124,-99,70,112,72,112,0x1f2937);
+rb(-40,40,-62,-8,133,149,0x1f4d8f);rb(-55,15,-22,4,46,68,0x1d1f23);rb(45,75,-45,-25,133,151,0x1e6b3a);
+// drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
 const wheels=[];
-for(const s of [-1,1]){rb(s>0?99:-117.8,s>0?117.8:-99,48.75,71.25,5.5,72.5,YEL);
-  const w=new T.Group();w.position.copy(P(s*132,60,16.5));lean.add(w);
-  const hub=new T.Mesh(new T.CylinderGeometry(30,30,24,14),M(0x7d848e));hub.rotation.z=Math.PI/2;w.add(hub);
-  for(let i=0;i<8;i++){const r=new T.Mesh(new T.BoxGeometry(26,7,10),M(0x2b2e33));const a=i/8*Math.PI*2;r.position.set(0,Math.cos(a)*30,Math.sin(a)*30);r.rotation.x=a;w.add(r)}
+for(const fy of [-85, 85])for(const s of [-1,1]){
+  rb(s>0?90:-124,s>0?124:-90,fy-14,fy+14,19,41,YEL);
+  const w=new T.Group();w.position.copy(P(s*132,fy,30));lean.add(w);
+  const hub=new T.Mesh(new T.CylinderGeometry(30,30,24,14),M(0xc9ced6));hub.rotation.z=Math.PI/2;w.add(hub);
+  for(let i=0;i<9;i++){const r=new T.Mesh(new T.BoxGeometry(25,6,9),M(0x2b2e33));const a=i/9*Math.PI*2;r.position.set(0,Math.cos(a)*30,Math.sin(a)*30);r.rotation.x=a;r.rotation.y=(fy*s>0?0.65:-0.65);w.add(r)}
   wheels.push(w)}
 // chute (upper gate)
 const chute=new T.Group();chute.position.copy(P(0,-128,234));lean.add(chute);
@@ -324,12 +324,9 @@ const hInner=new T.Group();holder.add(hInner);hInner.rotation.x=5*D2R;
 // vertical clevis + bridge to U-sleeve cup centered at (30, -25)
 rb(-4,4,-8,8,-8,48,0xe04b2c,hInner);
 rb(2,11,-8,8,8,30,0xe04b2c,hInner);
-// open-front cylindrical U-sleeve (wraps 250 deg around Ø36mm flag base, open slot at front -Y)
-{const cup=new T.Mesh(new T.CylinderGeometry(23,23,48,18,1,true,-Math.PI*0.35,Math.PI*1.4),new T.MeshLambertMaterial({color:0xe04b2c,side:T.DoubleSide}));cup.position.copy(P(30,-25,-28));hInner.add(cup);}
-// SG90 servo mounted on back of U-sleeve + swinging bottom drop-latch!
-rb(18,42,-4,8,-48,-24,0x2b5fd9,hInner);
+// open-front cylindrical U-sleeve (passive release: robot backs up after dipping flag into Ø45 peak hole, saves 1 servo!)
+{const cup=new T.Mesh(new T.CylinderGeometry(23,23,52,18,1,true,-Math.PI*0.35,Math.PI*1.4),new T.MeshLambertMaterial({color:0xe04b2c,side:T.DoubleSide}));cup.position.copy(P(30,-25,-28));hInner.add(cup);}
 const latchG=new T.Group();latchG.position.copy(P(30,-2,-52));hInner.add(latchG);
-rb(-7,7,-42,2,-4,1,0xf59e0b,latchG); // bottom paddle under flag base; swings out 90 deg to drop flag!
 const flagG=new T.Group();hInner.add(flagG);flagG.position.copy(P(30,-25,16));
 {const base=new T.Mesh(new T.CylinderGeometry(18,18,45,14),M(0xd82027));base.position.y=-70+22.5+0;flagG.add(base);
  const pole=new T.Mesh(new T.CylinderGeometry(4,4,140,8),M(0xd82027));pole.position.y=-25+70;flagG.add(pole);
@@ -339,8 +336,9 @@ const flagG=new T.Group();hInner.add(flagG);flagG.position.copy(P(30,-25,16));
 // climber: two drawer slides outside the side plates, crossbar on top, two hooks with free wheels, 360 servo drive wheel in the middle
 const cylY=(r,len,X,Y,Z,c,par)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,len,14),M(c));m.rotation.x=Math.PI/2;m.position.copy(P(X,Y,Z));(par||lean).add(m);return m};
 for(const s of [-1,1]){const xr=(a,b)=>s>0?[a,b]:[-b,-a];const [a0,a1]=xr(99,111.7);rb(a0,a1,22.5,62.5,76,326,0xaab2bb)}
-rb(114,146,49,71,283,329,0x9aa1a9);rb(118,142,49,73,253,283,0x9aa1a9);rb(102,146,72,75,300,335,0xd7dde4);rb(115,146,46,75,331,335,0xd7dde4);
-const pinionM=cylY(10.5,10,130,40,320,0xf2c12e);
+// S4: MG996R 360 belt winch + mechanical ratchet gear & pawl (100% Luat V4, locks 5s on power-off!)
+rb(105,140,14,54,288,330,0x1f2937);rb(99,142,8,56,278,284,0xd7dde4);rb(99,142,8,56,346,352,0xd7dde4);
+const pinionM=cylY(15,18,125,16,330,0xf2c12e);rb(135,143,24,44,339,345,0xdc2626);
 const midG=new T.Group();lean.add(midG);
 for(const s of [-1,1]){const xr=(a,b)=>s>0?[a,b]:[-b,-a];const [m0,m1]=xr(101,110.5);rb(m0,m1,25,60,76,326,0x8e969f,midG)}
 const hookG=new T.Group();lean.add(hookG);const idlers=[];
@@ -508,7 +506,7 @@ function step(dt){
   // phases
   if(!untimed()&&!S.ended){
     if(S.phase==='warm'){S.warm-=dt;const want=Math.min(NB,Math.floor((10-S.warm)/8*NB));while(S.released<want){releaseBall(balls[S.released]);S.released++}if(S.warm<=0){while(S.released<NB){releaseBall(balls[S.released]);S.released++}S.phase='play';say('Bắt đầu! Robot được chạy',2)}}
-    else if(S.phase==='play'){S.clock-=dt;if(S.clock<=0){S.clock=0;S.phase='settle';S.settle=1.5;say('Hết giờ, chờ bóng dừng…',2)}}
+    else if(S.phase==='play'){S.clock-=dt;if(S.clock<=0){S.clock=0;S.phase='settle';S.settle=5.0;say('Hết giờ! 5 giây ổn định Luật V4 (bánh cóc giữ xà)…',4.5)}}
     else if(S.phase==='settle'){S.settle-=dt;if(S.settle<=0)finish()}
   }
   const live=S.phase==='play'||untimed();
@@ -523,15 +521,17 @@ function step(dt){
   S.outtake=false;S.gate1=live&&(keys.KeyK||btnHeld.out||(gp&&gp.out)||(mode==='demo'&&G.gate1));
   const trav=live&&(keys.KeyE||btnHeld.trav||(gp&&gp.trav)||(mode==='demo'&&G.trav));
   $('bIn').classList.toggle('on',!!S.intake);$('bOut').classList.toggle('on',!!S.gate1);$('bTrav').classList.toggle('on',!!trav);
-  // drive (differential, omni at back): TT on one 18650 ~ 0.4 m/s
-  const VMAX=420*slow,WMAX=2.6*slow;
-  const tv=(live&&!S.hang&&!S.auto&&!S.flagAnim)?iy*VMAX:0, tw=(live&&!S.hang&&!S.auto&&!S.flagAnim)?ix*WMAX*(1-0.35*Math.abs(iy)):0;
-  S.v+=Math.max(-1600*dt,Math.min(1600*dt,tv-S.v));S.w+=Math.max(-9*dt,Math.min(9*dt,tw-S.w));
+  // 4-wheel Mecanum drive (4x DC TT 1:48 on 2x18650 7.4V ~ 0.66 m/s; Q/C strafe left/right)
+  const strafe=(live&&!S.hang&&!S.auto&&!S.flagAnim)?((keys.KeyC?1:0)-(keys.KeyQ?1:0)):0;
+  const VMAX=640*slow,WMAX=2.8*slow;
+  const tv=(live&&!S.hang&&!S.auto&&!S.flagAnim)?iy*VMAX:0, tw=(live&&!S.hang&&!S.auto&&!S.flagAnim)?ix*WMAX*(1-0.25*Math.abs(iy)):0;
+  S.v+=Math.max(-2200*dt,Math.min(2200*dt,tv-S.v));S.w+=Math.max(-10*dt,Math.min(10*dt,tw-S.w));
+  S.vs=(S.vs||0)+Math.max(-2200*dt,Math.min(2200*dt,strafe*VMAX*0.85-(S.vs||0)));
   if(S.hookUp&&!S.auto&&!S.hang&&S.hook>=230&&!barNear())S.hookUp=false;
   if(S.auto&&!S.hang){autoStep(dt)}
   else if(!S.hang){
-    const nth=S.th+S.w*dt, f=[Math.sin(nth),Math.cos(nth)];
-    let nx=S.x+f[0]*S.v*dt,ny=S.y+f[1]*S.v*dt;
+    const nth=S.th+S.w*dt, f=[Math.sin(nth),Math.cos(nth)], r=[Math.cos(nth),-Math.sin(nth)];
+    let nx=S.x+(f[0]*S.v+r[0]*(S.vs||0))*dt,ny=S.y+(f[1]*S.v+r[1]*(S.vs||0))*dt;
     // collisions: fence, mountains, posts
     for(let it=0;it<3;it++){
       const C=robotCorners(nx,ny,nth);for(const p of C){if(p[0]>HALF)nx-=p[0]-HALF;if(p[0]<-HALF)nx+=-HALF-p[0];if(p[1]>HALF)ny-=p[1]-HALF;if(p[1]<-HALF)ny+=-HALF-p[1]}
@@ -544,8 +544,14 @@ function step(dt){
     }
     S.x=nx;S.y=ny;S.th=nth;
   }
-  // wheels spin
-  for(const w of wheels)w.rotation.x-=S.v*dt/30;
+  // 4 Mecanum wheels spin with realistic kinematics (FL, FR, BL, BR)
+  if(wheels.length===4){
+    const vf=S.v, vs=S.vs||0, vw=S.w*130;
+    wheels[0].rotation.x-=(vf+vs+vw)*dt/30;
+    wheels[1].rotation.x-=(vf-vs-vw)*dt/30;
+    wheels[2].rotation.x-=(vf-vs+vw)*dt/30;
+    wheels[3].rotation.x-=(vf+vs-vw)*dt/30;
+  } else { for(const w of wheels)w.rotation.x-=S.v*dt/30; }
   {const sp=(S.intake?-1:0)*dt*14;for(const g of rollers)g.rotation.x+=sp}
   // mechanisms
   const chTarget=S.gate?(S.trough===3?-30:-45):120;S.gateAng+=Math.sign((S.gate1?95:0)-S.gateAng)*Math.min(Math.abs((S.gate1?95:0)-S.gateAng),240*dt);S.chuteAng+=Math.sign(chTarget-S.chuteAng)*Math.min(Math.abs(chTarget-S.chuteAng),300*dt);
