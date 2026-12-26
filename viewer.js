@@ -7,7 +7,7 @@
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
   const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
@@ -172,7 +172,7 @@
       gateP.add(parts.tier1_gate);
     }
 
-    // 4-bar parallel flag arm + 2-jaw 360-deg locking pincer (opens wide at end of stroke 88..102 deg!)
+    // 4-bar parallel flag arm + ZERO-CLIPPING 2-jaw 360-deg pincer actuated by visible nylon pull-cord from S2!
     let flagAnimOn = false, flagA = 0;
     const linkLoP = new THREE.Group(), linkHiP = new THREE.Group(), flagHeadP = new THREE.Group();
     const jawLP = new THREE.Group(), jawRP = new THREE.Group();
@@ -183,19 +183,43 @@
       linkHiP.position.set(...PIV_HI); root.add(linkHiP);
       root.remove(parts.link_hi); parts.link_hi.position.set(-PIV_HI[0], -PIV_HI[1], -PIV_HI[2]); linkHiP.add(parts.link_hi);
       root.add(flagHeadP);
-      for (const fn of ['holder', 'flag']) {
+      for (const fn of ['holder', 'flag_pins', 'flag_pull_yoke', 'flag']) {
         if (!parts[fn]) continue;
         root.remove(parts[fn]);
         flagHeadP.add(parts[fn]);
       }
       if (parts.flag_jaw_l) {
-        jawLP.position.set(-99.0, -140.0, 395.0); flagHeadP.add(jawLP);
-        root.remove(parts.flag_jaw_l); parts.flag_jaw_l.position.set(99.0, 140.0, -395.0); jawLP.add(parts.flag_jaw_l);
+        jawLP.position.set(-101.0, -141.0, 394.0); flagHeadP.add(jawLP);
+        root.remove(parts.flag_jaw_l); parts.flag_jaw_l.position.set(101.0, 141.0, -394.0); jawLP.add(parts.flag_jaw_l);
       }
       if (parts.flag_jaw_r) {
-        jawRP.position.set(-81.0, -140.0, 395.0); flagHeadP.add(jawRP);
-        root.remove(parts.flag_jaw_r); parts.flag_jaw_r.position.set(81.0, 140.0, -395.0); jawRP.add(parts.flag_jaw_r);
+        jawRP.position.set(-79.0, -141.0, 394.0); flagHeadP.add(jawRP);
+        root.remove(parts.flag_jaw_r); parts.flag_jaw_r.position.set(79.0, 141.0, -394.0); jawRP.add(parts.flag_jaw_r);
       }
+    }
+
+    // Dynamic red nylon pull-cord connecting S2 opposite horn (-57,-124,208) along link_lo up to flag_pull_yoke!
+    let flagCordMesh = null;
+    const updateFlagCord = (armA = 0) => {
+      if (!flagCordMesh) return;
+      const dy = -ARM_L * Math.sin(armA), dz = ARM_L * (Math.cos(armA) - 1);
+      const pts = [
+        [-57.0, -124.0, 208.0],
+        [-96.0, -126.0, 196.0],
+        [-106.0, -128.0 + dy * 0.5, 290.0 + dz * 0.5],
+        [-100.0, -135.0 + dy, 394.0 + dz],
+        [-90.0, -137.5 + dy, 394.0 + dz],
+      ];
+      flagCordMesh.geometry.dispose();
+      flagCordMesh.geometry = new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))),
+        18, 1.1, 6, false
+      );
+    };
+    if (isAdv && parts.holder) {
+      flagCordMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
+      root.add(flagCordMesh);
+      updateFlagCord(0);
     }
 
     // 3D Routed Wiring Harness hugging exact inner walls (X=±92) & fixed aluminum mast (Z=650)
@@ -254,7 +278,7 @@
       root.add(wireGroup);
     }
 
-    let spin = false, xrayOn = false, activeFilter = 'all', selectedPart = null, need = true, last = 0;
+    let spin = 0, xrayOn = false, activeFilter = 'all', selectedPart = null, need = true, last = 0;
 
     function applyVisuals() {
       if (!isAdv) return;
@@ -315,23 +339,14 @@
     const loop = t => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0);
       last = t;
-      if (spin) {
-        for (const [p, s] of spinners) p.rotation.x += s * dt * 6.0; // realistic ~57 RPM
+      if (spin !== 0) {
+        for (const [p, s] of spinners) p.rotation.x += s * spin * dt * 6.0; // +1 intake, -1 reverse outtake
         need = true;
-      }
-      if (gateP) {
-        const tg = gateOn ? (-95 * Math.PI / 180) : 0;
-        if (Math.abs(tg - gateA) > 1e-3) {
-          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.8);
-          gateP.rotation.x = gateA;
-          need = true;
-        }
       }
       if (isAdv && parts.link_lo) {
         const tf = flagAnimOn ? (102 * Math.PI / 180) : 0;
         if (Math.abs(tf - flagA) > 1e-3) {
           flagA += Math.sign(tf - flagA) * Math.min(Math.abs(tf - flagA), dt * 2.0);
-          // Clamp arm swing at 88 deg (flag base Z=115mm at bottom of 45mm peak hole); 88..102 deg over-travel opens BOTH locking jaws!
           const armA = Math.min(flagA, 88 * Math.PI / 180);
           const jawT = Math.max(0, (flagA - 88 * Math.PI / 180) / (14 * Math.PI / 180));
           const jawRad = jawT * (36 * Math.PI / 180);
@@ -340,6 +355,8 @@
           flagHeadP.position.set(0, -ARM_L * Math.sin(armA), ARM_L * (Math.cos(armA) - 1));
           jawLP.rotation.z = -jawRad;
           jawRP.rotation.z = jawRad;
+          if (parts.flag_pull_yoke) parts.flag_pull_yoke.position.set(0, jawT * 3.5, 0);
+          updateFlagCord(armA);
           need = true;
         }
       }
@@ -374,14 +391,18 @@
         applyVisuals();
       }
       if (a === 'spin') {
-        spin = !spin;
-        b.textContent = spin ? 'Dừng roller' : 'Bật roller';
-        b.classList.toggle('active', spin);
+        spin = spin === 1 ? 0 : 1;
+        b.textContent = spin === 1 ? 'Dừng hút bóng' : 'Hút bóng (S1)';
+        b.classList.toggle('active', spin === 1);
+        const revBtn = el.querySelector('button[data-act="outtake"]');
+        if (revBtn) { revBtn.textContent = 'Nhả bóng (Đảo S1)'; revBtn.classList.remove('active'); }
       }
-      if (a === 'gate') {
-        gateOn = !gateOn;
-        b.textContent = gateOn ? 'Đóng cửa tầng 1' : 'Mở cửa tầng 1';
-        b.classList.toggle('active', gateOn);
+      if (a === 'outtake') {
+        spin = spin === -1 ? 0 : -1;
+        b.textContent = spin === -1 ? 'Dừng nhả bóng' : 'Nhả bóng (Đảo S1)';
+        b.classList.toggle('active', spin === -1);
+        const inBtn = el.querySelector('button[data-act="spin"]');
+        if (inBtn) { inBtn.textContent = 'Hút bóng (S1)'; inBtn.classList.remove('active'); }
       }
       if (a === 'flagdemo') {
         flagAnimOn = !flagAnimOn;

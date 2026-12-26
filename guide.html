@@ -140,11 +140,11 @@ button:disabled{opacity:.4;cursor:default}
       cam: [1.2, 0.55, -1.4],
     },
     {
-      title: 'Bước 4 — Lắp cửa xả tầng 1 (176×112 mm) & thanh liên động S2',
-      desc: 'Gắn cửa xả tầng 1 siêu lớn (PETG) ngay sau roller mũi và thanh liên động rãnh trượt nối lên servo S2 (MG996R).',
-      tip: 'Khi ăn bóng cửa hé 32° tạo khe lọt bóng; khi xả bấm R2 cửa bật 95° + đảo chiều roller đẩy 40 quả bóng ra trong < 2 giây.',
-      parts: ['tier1_gate', 'tier1_link_rod'],
-      exp: { tier1_gate:[0,-90,35], tier1_link_rod:[-35,-65,55] },
+      title: 'Bước 4 — Lắp dốc cam 2 chiều thành cao 42 mm chống vương vãi bóng',
+      desc: 'Lắp dốc cam 2 chiều (PLA) có 2 thành chắn cao 42 mm ốp kín 2 bên mép roller — vừa đón bóng lăn vào kho tầng 1, vừa giữ bóng trượt thẳng khi đảo chiều nhả ra mà không văng sang hai bên.',
+      tip: 'Không dùng cửa lật xanh dương nên tuyệt đối không va chạm vào servo cắm cờ hay cảm biến màu phía trên.',
+      parts: ['tier1_ramp'],
+      exp: { tier1_ramp:[0,-110,-15] },
       cam: [0.95, 0.45, -1.55],
     },
     {
@@ -180,11 +180,11 @@ button:disabled{opacity:.4;cursor:default}
       cam: [1.1, 0.72, -1.45],
     },
     {
-      title: 'Bước 9 — Lắp tay cắm cờ bình hành (S3) & cụm 2 hàm kẹp khóa 360°',
-      desc: 'Lắp servo S3 (MG996R 180°) quay tay đòn bình hành giữ cờ thẳng đứng và cụm 2 hàm kẹp đối xứng có bản lề (PLA) ôm kín 360° quanh cán Ø8 mm dưới vòng gờ. Khi hạ hết tay (88°→102°), chốt cam tự động bung rộng 2 hàm ±36° thả cờ êm vào đáy lỗ Ø45.',
-      tip: 'Cơ chế 2 hàm kẹp 360° giúp va chạm mạnh trên sân cũng không rơi cờ (tránh lỗi P10), vẫn chừa trống 100% đế cờ phía dưới để ấn sâu 45 mm.',
-      parts: ['flag_servo', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'flag'],
-      exp: { flag_servo:[-65,-25,40], link_lo:[-75,-35,55], link_hi:[-75,-35,70], holder:[-80,-45,80], flag_jaw_l:[-95,-65,80], flag_jaw_r:[-65,-65,80], flag:[-80,-45,105] },
+      title: 'Bước 9 — Lắp tay cắm cờ bình hành (S3), 2 hàm kẹp khe clevis & dây kéo S2',
+      desc: 'Lắp servo S3 (MG996R 180°) quay tay đòn bình hành, gắn 2 hàm kẹp bản lề xoay trên 2 chốt thép M3 trong khe clevis (0 cắt nhau!), nối thanh kéo chữ Y và dây dù đỏ dọc tay đòn về tay đối diện của servo S2.',
+      tip: 'Bấm □ là S2 kéo dây dù bung rộng 2 hàm ±36° thả cờ êm vào đáy lỗ Ø45, không tốn thêm servo mà nhìn rõ 100% cơ cấu kéo mở.',
+      parts: ['flag_servo', 'link_lo', 'link_hi', 'holder', 'flag_pins', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'flag'],
+      exp: { flag_servo:[-65,-25,40], link_lo:[-75,-35,55], link_hi:[-75,-35,70], holder:[-80,-45,80], flag_pins:[-80,-55,95], flag_jaw_l:[-95,-65,80], flag_jaw_r:[-65,-65,80], flag_pull_yoke:[-80,-30,85], flag:[-80,-45,105] },
       cam: [-1.25, 0.78, -1.35],
     },
     {

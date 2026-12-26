@@ -154,9 +154,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
     <div>
       <ul class="facts">
-        <li><span class="acc">Leo xà Thanh răng – Bánh răng M1.5 (gọn thấp 488 mm):</span> 2 ray trượt bi 3 tầng + thanh răng 240 mm + bánh răng 12 răng PETG dẫn động bằng <b>servo S4 (MG996R 360° chuẩn Luật V4)</b> — đẩy cứng 2 chiều lên 728 mm (≤ 850 mm), lực kéo 10,4 kg dư tải 4,5×!</li>
-        <li><span class="acc">Kẹp cờ 2 hàm khóa 360° + Cam tự mở:</span> 2 hàm kẹp bản lề ôm kín 360° quanh cán Ø8 mm (va chạm không rơi cờ!); khi tay bình hành S3 hạ đế cờ xuống tận đáy lỗ Ø45 đỉnh núi (88°), hành trình dư 88°→102° gạt cam <b>bung rộng cả 2 hàm ±36°</b> thả cờ cực chuẩn.</li>
-        <li><span class="acc">Tương tác 3D:</span> Kéo thanh <b>Nâng ray thanh răng (0–240 mm)</b> để xem bánh răng 12 răng ăn khớp đẩy 2 móc leo lên xà &amp; dây S5 chạy theo, bấm <b>Thử cắm cờ</b> hoặc <b>Khung luật 300×300×850</b>.</li>
+        <li><span class="acc">Mũi ăn &amp; nhả bóng gọn sạch (KHÔNG còn cửa đập vào servo!):</span> Bỏ hoàn toàn cửa lật xanh dương hay va chạm vào servo cờ; dùng <b>vách chắn cố định trên</b> + <b>roller mũi đơn (S1)</b> tự hãm bóng khi dừng + <b>thành chắn cam cao 42 mm hai bên dốc</b> → bóng không bao giờ vương vãi!</li>
+        <li><span class="acc">Kẹp cờ 2 hàm khóa 360° — Kéo mở bằng dây dù nối servo S2:</span> 2 hàm kẹp xoay trên <b>2 chốt bản lề thép M3</b> trong khe hở riêng (0 cắt nhau!), kéo bung rộng <b>±36°</b> bằng <b>dây dù đỏ nối trực tiếp tay đối diện servo S2</b> (nhấn <code>□</code> mở bất cứ lúc nào, vẫn giữ đúng 5/5 servo Luật V4!).</li>
+        <li><span class="acc">Tương tác 3D:</span> Kéo <b>Nâng thanh răng (0–240 mm)</b>, bấm <b>Thử cắm cờ</b> (nhìn rõ 2 chốt thép + dây kéo đỏ + 2 hàm kẹp mở không cắt nhau!), bật <b>Hút bóng (S1)</b> / <b>Nhả bóng (Đảo S1)</b> hoặc <b>Khung luật 300×300×850</b>.</li>
       </ul>
     </div>
   </div>
@@ -176,8 +176,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <div class="vbar">
       <label class="sl">Nâng thanh răng <input type="range" id="climb" min="0" max="240" value="0" step="2"></label>
       <button type="button" data-act="flagdemo">Thử cắm cờ</button>
-      <button type="button" data-act="spin">Bật roller</button>
-      <button type="button" data-act="gate">Mở cửa tầng 1</button>
+      <button type="button" data-act="spin">Hút bóng (S1)</button>
+      <button type="button" data-act="outtake">Nhả bóng (Đảo S1)</button>
       <button type="button" class="ghost" data-act="legal">Khung luật 300×300×850</button>
       <button type="button" class="ghost" data-act="xray">Mặt cắt X-Ray</button>
       <button type="button" class="ghost active" data-act="wires">Ẩn dây điện 3D</button>
@@ -195,8 +195,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <ul class="facts">
         <li><b>Di chuyển (M1–M4):</b> 4 động cơ DC TT 1:48 (ưu tiên nhông kim loại) gắn 4 bánh <b>Mecanum 65 mm</b> — đi thẳng, đi ngang, chéo, xoay tại chỗ (~0,66 m/s ở 7,4 V).</li>
         <li><b>Ăn bóng &amp; Nhả bóng cùng mặt trước (S1):</b> 1 servo <b>MG996R 360°</b> gắn trực tiếp ở má mũi phải kéo <b>1 roller dây thun duy nhất</b> (giống hệt Robot Base, bỏ sạch 3 roller + puli + curoa sau đuôi!): quay thuận cuốn bóng lên dốc cam 2 chiều vào kho 40 bóng, quay nghịch đẩy sạch bóng ra cho Human Player hoặc Khu Chữa Cháy!</li>
-        <li><b>Xả tầng 1 &amp; Máng tầng 2 (S2):</b> 1 servo <b>MG996R 180°</b> dùng thanh liên động có rãnh trượt: <code>90°</code> đóng kín, <code>90°→165°</code> đổ máng tầng 2 vào Rãnh 3 (+15đ) / Rãnh 2 (+10đ) / Rãnh 1 (+5đ), <code>90°→20°</code> bật cửa xả tầng 1 rộng 176 mm trượt dốc cam cho Human Player.</li>
-        <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành hạ cờ thẳng đứng xuống đúng đáy lỗ Ø45 (Z = 115 mm); đầu tay gắn <b>2 hàm kẹp bản lề khóa 360° quanh cán Ø8 mm</b> (chạy nhanh không rơi cờ) + cam tự động bung rộng 2 hàm ±36° ở cuối hành trình (88°→102°)!</li>
+        <li><b>Máng đổ tầng 2 &amp; Dây kéo mở kẹp cờ (S2):</b> 1 servo <b>MG996R 180°</b> tay quay 2 đầu: góc <code>90°→165°</code> mở máng tầng 2 đổ Rãnh 3/2/1 (+15/+10/+5đ); góc <code>90°→20°</code> kéo sợi dây dù đỏ chạy dọc tay bình hành <b>bung rộng 2 hàm kẹp cờ ±36°</b>!</li>
+        <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành hạ cờ thẳng đứng xuống đáy lỗ Ø45 (Z = 115 mm); 2 hàm kẹp xoay trên <b>2 chốt bản lề thép M3</b> trong khe clevis riêng (0 cắt nhau!), khóa kín 360° khi chạy và bung rộng khi <code>S2</code> kéo dây!</li>
         <li><b>Leo xà Thanh răng – Bánh răng (S4):</b> 2 ray trượt bi 3 tầng (gọn thấp 488 mm khi chạy, vươn 240 mm lên 728 mm ≤ 850 mm!) + <b>thanh răng 240 mm &amp; bánh răng 12 răng M1.5 (PETG)</b> dẫn động bằng <b>servo MG996R 360° (9,4 kg·cm)</b> — lực đẩy/kéo ~10,4 kg dư tải 4,5×, chuẩn 100% Luật V4!</li>
         <li><b>Chạy dọc xà sang Vùng Nước (S5):</b> Servo <b>MG996R 360°</b> gắn bánh cao su ở đỉnh móc chạy dọc thanh xà từ <b>Khu vực Đất (+0.10)</b> vượt vạch băng keo sang <b>Khu vực Nước (+0.20)</b>.</li>
       </ul>
@@ -376,15 +376,13 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
   </div>
 
-  <h3 style="margin-top:28px">10 file in 3D (.STL) tách sẵn (Bản V3 — 1 Mặt Trước + Thanh Răng)</h3>
+  <h3 style="margin-top:28px">8 file in 3D (.STL) tách sẵn (Bản V3 — Siêu Gọn, Không Cửa Đập)</h3>
   <div class="dl">
-    <div class="dl-card"><b>Roller mũi đơn giống Base (PLA ×1 — Mới V3)</b><a class="btn ghost" href="stl/roller-hut-PLA.stl" download>Tải STL</a></div>
-    <div class="dl-card"><b>Dốc cam 2 chiều ăn &amp; xả bóng (PLA — Mới V3)</b><a class="btn ghost" href="stl/doc-xa-tang-1-PLA.stl" download>Tải STL</a></div>
-    <div class="dl-card"><b>Cửa xả tầng 1 siêu lớn 176×112 (PETG)</b><a class="btn ghost" href="stl/cua-xa-tang-1-PETG.stl" download>Tải STL</a></div>
+    <div class="dl-card"><b>Roller mũi đơn giống Base (PLA ×1)</b><a class="btn ghost" href="stl/roller-hut-PLA.stl" download>Tải STL</a></div>
+    <div class="dl-card"><b>Dốc cam 2 chiều thành cao 42mm chống vương vãi (PLA)</b><a class="btn ghost" href="stl/doc-xa-tang-1-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Bánh răng 12 răng M1.5 (PETG — Rack &amp; Pinion)</b><a class="btn ghost" href="stl/banh-rang-12-rang-PETG.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Thanh răng 240 mm M1.5 (PETG — Rack &amp; Pinion)</b><a class="btn ghost" href="stl/thanh-rang-240mm-PETG.stl" download>Tải STL</a></div>
-    <div class="dl-card"><b>Cụm 2 hàm kẹp cờ 360° (PLA)</b><a class="btn ghost" href="stl/tay-cam-co-PLA.stl" download>Tải STL</a></div>
-    <div class="dl-card"><b>Thanh liên động xả T1/T2 (PLA)</b><a class="btn ghost" href="stl/thanh-lien-dong-xa-PLA.stl" download>Tải STL</a></div>
+    <div class="dl-card"><b>Cụm 2 hàm kẹp cờ 360° khe clevis (PLA)</b><a class="btn ghost" href="stl/tay-cam-co-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Máng đổ tầng 2 (PLA)</b><a class="btn ghost" href="stl/mang-do-tang-2-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Móc leo xà (PETG ×2)</b><a class="btn ghost" href="stl/moc-leo-xa-PETG.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Lẫy khóa móc 1 chiều (PETG ×2)</b><a class="btn ghost" href="stl/lay-khoa-moc-1-chieu-PETG.stl" download>Tải STL</a></div>

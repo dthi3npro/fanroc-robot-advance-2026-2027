@@ -279,30 +279,29 @@ function sidePlate(x0){const s=new T.Shape();s.moveTo(-145,18.75);s.lineTo(116,1
   lean.add(m);}
 sidePlate(94);sidePlate(-99);
 
-// MEGA 40-BALL TIER 1 BIN (full depth Y=-108..+105, raised electronics shelf Z=212mm, 3 stacked layers!)
+// MEGA 40-BALL TIER 1 BIN: fixed upper wall (Z=106..212, ZERO door collision!) + high 42mm anti-spill orange ramp walls + front roller brake!
 rb(-94,94,-108,108,212,215,0xd7dde4);
 rb(-94,94,105,108,47,212,0xecebe6); // solid rear back wall
 {const g=new T.Group();lean.add(g);g.position.copy(P(0,-1.5,60));g.rotation.x=-Math.atan2(24,213);const m=new T.Mesh(new T.BoxGeometry(188,3,215),M(0xecebe6));g.add(m)}
-rb(-94,-88,-110,-106,47,212,0xecebe6);rb(88,94,-110,-106,47,212,0xecebe6);rb(-88,88,-110,-106,162,212,0xecebe6);
-rb(-99,-94,-148,-106,46,104,0x2f3a4a);rb(94,99,-148,-106,46,104,0x2f3a4a); // front roller cheeks
-// 2-WAY orange front ramp (intake UP + discharge DOWN on the SAME front face!)
+rb(-94,-88,-110,-106,47,212,0xecebe6);rb(88,94,-110,-106,47,212,0xecebe6);rb(-88,88,-110,-106,106,212,0xecebe6);
+rb(-99,-94,-148,-106,46,108,0x2f3a4a);rb(94,99,-148,-106,46,108,0x2f3a4a); // front roller cheeks
+// 2-WAY orange front ramp with HIGH 42mm anti-spill side walls (zero scattering!)
 {const rg=new T.Group();lean.add(rg);rg.position.copy(P(0,-128,32));rg.rotation.x=-Math.atan2(32,44);
- const rm=new T.Mesh(new T.BoxGeometry(176,3.5,56),M(0xff7b1c));rg.add(rm);
- const gl=new T.Mesh(new T.BoxGeometry(3,18,56),M(0xe05a00));gl.position.set(-86.5,9,0);rg.add(gl);
- const gr=new T.Mesh(new T.BoxGeometry(3,18,56),M(0xe05a00));gr.position.set(86.5,9,0);rg.add(gr);}
-const gateG=new T.Group();gateG.position.copy(P(0,-110,162));lean.add(gateG);rb(-88,88,-5,-1,-110,0,0x2b5fd9,gateG);rb(-88,88,-6,2,-2,2,0x2b5fd9,gateG);
+ const rm=new T.Mesh(new T.BoxGeometry(176,3.5,56),M(0xff7b1c));rg.add(rm);}
+rb(-91,-87,-150,-106,16,76,0xe05a00);rb(87,91,-150,-106,16,76,0xe05a00);
+const gateG=new T.Group();gateG.position.copy(P(0,-110,162));lean.add(gateG); // no flapping door!
 // hopper floor (slopes down to the front)
 {const m=rb(-94,94,-112,100,241,244,0xd7dde4);m.rotation.x=0;const g=new T.Group();lean.add(g);g.position.copy(P(0,-6,260.8));lean.remove(m);m.position.set(0,0,0);g.add(m);g.rotation.x=-Math.atan2(30,174)}
 rb(-94,94,100,103,270,340,0xd7dde4);
 {const seg=(x0,y0,x1,y1,h=60,zc=271)=>{const L=Math.hypot(x1-x0,y1-y0);const m=new T.Mesh(new T.BoxGeometry(L,h,3),M(0xe3e6ea));m.position.copy(P((x0+x1)/2,(y0+y1)/2,zc));m.rotation.y=Math.atan2(y1-y0,x1-x0);lean.add(m)};
  for(const w of HWALLS)seg(...w);for(const w of LWALLS)seg(...w,40,98)}
-// SINGLE FRONT ROLLER (like Robot Base!) mounted at Y=-132, Z=82 driven by S1 MG996R 360 on right cheek
+// SINGLE FRONT ROLLER (like Robot Base!) mounted at Y=-128, Z=76 driven by S1 MG996R 360 on right cheek
 const roller=new T.Group();lean.add(roller);const rollerTop=new T.Group();lean.add(rollerTop);
 const rollers=[];
-{const g=new T.Group();g.position.copy(P(0,-132,82));lean.add(g);const c=new T.Mesh(new T.CylinderGeometry(16,16,184,12),M(0xf2f2f2));c.rotation.z=Math.PI/2;g.add(c);
+{const g=new T.Group();g.position.copy(P(0,-128,76));lean.add(g);const c=new T.Mesh(new T.CylinderGeometry(16,16,184,12),M(0xf2f2f2));c.rotation.z=Math.PI/2;g.add(c);
   for(let j=0;j<6;j++){const st=new T.Mesh(new T.BoxGeometry(176,3,3),M(0x1f2024));const a2=j/6*Math.PI;st.position.set(0,Math.cos(a2)*16,Math.sin(a2)*16);g.add(st)}rollers.push(g)}
 // S1: MG996R 360 front roller servo on right cheek
-rb(99,126,-142,-106,66,104,0x1f2937);
+rb(99,126,-142,-106,62,100,0x1f2937);
 rb(-40,40,-14,38,215,231,0x1f4d8f);rb(-38,38,58,86,215,237,0x1d1f23);rb(45,75,4,28,215,233,0x1e6b3a);
 // drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
 const wheels=[];
@@ -654,9 +653,9 @@ function robotBalls(dt,live){
           for(let ty=88;ty>=-86&&!placed;ty-=38){
             for(const x of cand){let free=true;for(const o of balls)if(o.st==='low'&&(o.layer||0)===lay&&Math.hypot(o.X-x,o.Y-ty)<38){free=false;break}
               if(free){b.st='low';b.layer=lay;b.X=x;b.Y=ty;b.vX=0;b.vY=160;placed=true;break}}}}}}}
-  // Mega 40-ball Tier 1 Bin (188x212x155mm, 3 stacked layers) + SAME front 2-way discharge ramp!
+  // Mega 40-ball Tier 1 Bin: front roller acts as physical brake when stopped, meters balls smoothly OUT when reversed (K)!
   const low=[];for(let i=0;i<NB;i++)if(balls[i].st==='low')low.push(i);
-  binStep(low,dt,{st:'low',layered:true,acc:S.gate1?1700:260,walls:LWALLS,back:96,front:-94,lane:[-78,78],open:S.gateAng>65,exitY:-142,shake:0,
+  binStep(low,dt,{st:'low',layered:true,acc:S.gate1?1700:260,walls:LWALLS,back:96,front:-94,lane:[-78,78],open:!!S.gate1,exitY:-142,shake:0,
     exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-146,lowZ(-146,0)));const f=fwd();const sp=Math.max(380,-b.vY*0.95);b.x=p.x;b.y=-p.z;b.z=Math.max(BR,p.y);b.vx=f[0]*sp;b.vy=f[1]*sp;b.vz=-35;b.layer=0;b.st='air';b.fr=false}});
   // tier 2: the human player's balls roll to the chute, which pours them onto a trough
   const hop=[];for(let i=0;i<NB;i++)if(balls[i].st==='hop')hop.push(i);
