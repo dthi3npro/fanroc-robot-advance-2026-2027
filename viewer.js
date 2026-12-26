@@ -1,13 +1,13 @@
 // Upgraded interactive 3D viewer for Robot Advance FAnRoC 2026–2027 (Open-Source MIT)
 (() => {
-  const CAR = ['rack', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
+  const CAR = ['rack', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
   const MID = ['slide_mid_r', 'slide_mid_l'];
   const ROLL = [0, 1, 2].map(k => [k ? 'roller' + k : 'roller', 'bands' + k, 'axle' + k, 'pulley' + k]);
   const AXIS = [0, -0.087347, 0.996178];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'lift_guide', 'lift_hood', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'tier1_gate', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'latch', 'rack', 'pinion', 'hook_r', 'hook_l', 'drive_bracket', 'climb_bracket']);
+  const PRINT3D = new Set(['roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'tier1_gate', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'latch', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
   const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_l']);
 
   function getMat(n) {
@@ -161,6 +161,37 @@
       gateP.add(parts.tier1_gate);
     }
 
+    // 3D Routed Wiring Harness inside Robot Advance (ThingBot Mèo -> M1..M4, S1..S5, PS2, 2x18650)
+    let wireGroup = null;
+    if (isAdv) {
+      wireGroup = new THREE.Group();
+      const addWire = (pts, colorHex, r = 2.0) => {
+        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+        wireGroup.add(new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 22, r, 6, false),
+          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 })
+        ));
+      };
+      // Power (red/black): Battery (-55,-35,32) -> Switch -> ThingBot (0,-35,142)
+      addWire([[-55,-35,36],[-88,-35,70],[-88,-35,138],[-28,-35,142]], 0xdc2626, 2.5);
+      addWire([[-45,-35,36],[-80,-30,72],[-80,-30,136],[-20,-30,142]], 0x111827, 2.5);
+      // PS2 6-pin cable: ThingBot -> Receiver (60,-35,142)
+      addWire([[24,-35,144],[42,-35,144],[56,-35,144]], 0x2563eb, 2.2);
+      // M1 & M2 (TT drive motors left/right)
+      addWire([[-28,-15,138],[-90,10,120],[-92,55,70],[-105,60,42]], 0xef4444, 1.8);
+      addWire([[ 28,-15,138],[ 90,10,120],[ 92,55,70],[ 105,60,42]], 0xef4444, 1.8);
+      // M3 (25GA-370 intake motor back left)
+      addWire([[-24,-10,138],[-90,30,135],[-92,95,105],[-115,95,78]], 0xf97316, 2.0);
+      // M4 (JGY-370 6V worm climb motor right side)
+      addWire([[ 28,-10,140],[ 90, 5,180],[ 92,35,280],[ 122,35,298]], 0xf97316, 2.2);
+      // S1 (SG90 Tier 1 gate), S2 (MG996R Tier 2 chute), S3/S4 (Flag servos left), S5 (Trolley service loop!)
+      addWire([[ 26,-45,142],[ 84,-68,122]], 0xeab308, 1.6);                          // S1
+      addWire([[  0,-45,146],[  0,-60,210],[  0,-90,235]], 0xeab308, 1.8);           // S2
+      addWire([[-30,-45,144],[-92,-80,155],[-118,-105,172]], 0xeab308, 1.8);         // S3/S4
+      addWire([[ 24,-25,146],[ 86,-10,240],[ 65,-10,330],[ 12,-5,420]], 0xfacc15, 1.8); // S5 (service loop)
+      root.add(wireGroup);
+    }
+
     let spin = false, xrayOn = false, activeFilter = 'all', selectedPart = null, need = true, last = 0;
 
     function applyVisuals() {
@@ -278,6 +309,12 @@
         b.textContent = xrayOn ? 'Tắt mặt cắt X-Ray' : 'Mặt cắt X-Ray';
         b.classList.toggle('active', xrayOn);
         applyVisuals();
+      }
+      if (a === 'wires' && wireGroup) {
+        wireGroup.visible = !wireGroup.visible;
+        b.textContent = wireGroup.visible ? 'Ẩn dây điện 3D' : 'Hiện dây điện 3D';
+        b.classList.toggle('active', wireGroup.visible);
+        need = true;
       }
       if (a === 'filter') {
         activeFilter = b.dataset.val;
