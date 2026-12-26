@@ -1,14 +1,14 @@
 // Upgraded interactive 3D viewer for Robot Advance V2 FAnRoC 2026–2027 (Full Luật V4 · Open-Source MIT)
 (() => {
-  const CAR = ['hook_post_l', 'hook_post_r', 'belt_anchor', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
-  const MID = [];
+  const CAR = ['rack', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
+  const MID = ['slide_mid_r', 'slide_mid_l'];
   const ROLL = [['roller', 'bands', 'axle']];
-  const AXIS = [0, 0, 1];
+  const AXIS = [0, -0.087347, 0.996178];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'belt_anchor', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
-  const XRAY_HIDE = new Set(['side_l', 'mast_l', 'hook_post_l', 'wheel_fl', 'wheel_bl']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
+  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
     if (FORMEX5.has(n)) return 'formex5';
@@ -137,20 +137,18 @@
       });
     }
 
-    // Centered (X=0) winch spool + coaxial ratchet gear rotate together as robot lifts (69.1 mm belt per rev)
-    let winchPiv = null;
-    if (parts.winch_spool) {
-      winchPiv = new THREE.Group();
-      winchPiv.position.set(0.0, 5.0, 448.0);
-      root.add(winchPiv);
-      for (const wn of ['winch_spool', 'ratchet_gear']) {
-        if (!parts[wn]) continue;
-        root.remove(parts[wn]);
-        parts[wn].position.set(0.0, -5.0, -448.0);
-        winchPiv.add(parts[wn]);
-      }
+    // Pinion turns smoothly in mesh with M1.5 240mm rack (56.5 mm per rev)
+    let pin = null;
+    if (parts.pinion) {
+      const box = new THREE.Box3().setFromObject(parts.pinion.children[0]);
+      const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
+      pin = new THREE.Group();
+      pin.position.copy(cc);
+      root.add(pin);
+      root.remove(parts.pinion);
+      parts.pinion.position.sub(cc);
+      pin.add(parts.pinion);
     }
-    let beltMesh = parts.climb_belt ? parts.climb_belt.children[0] : null;
 
     // Luật V4 Legal Start Bounding Box (300 x 300 x 850 mm wireframe)
     let legalBox = null;
@@ -211,17 +209,16 @@
     );
     const updateS5Wire = (climbS = 0) => {
       if (!s5WireMesh) return;
-      const dz = -climbS;
-      const hz = 643.0 + dz;
-      // Routed from raised ThingBot board (Z=222) up fixed right aluminum mast (X=96) -> across crossbar -> into hook_servo!
+      const hy = -15.6 + AXIS[1] * climbS;
+      const hz = 438.0 + AXIS[2] * climbS;
+      // Routed from raised ThingBot board (Z=222) up right wall -> across crossbar -> into hook_servo!
       const pts = [
         [ 38,   6, 222],
         [ 92,   6, 222],
-        [ 96,   2, 380],
-        [ 96,   2, 520 + dz * 0.5],
-        [ 86,   0, 622 + dz],
-        [ 32,  -6, 628 + dz],
-        [  0, -15, hz],
+        [ 92,  -4 + AXIS[1] * climbS * 0.5, 320 + AXIS[2] * climbS * 0.5],
+        [ 86,   0 + AXIS[1] * climbS, 418 + AXIS[2] * climbS],
+        [ 32,  -6 + AXIS[1] * climbS, 424 + AXIS[2] * climbS],
+        [  0,  hy, hz],
       ];
       s5WireMesh.geometry.dispose();
       s5WireMesh.geometry = buildTube(pts, 1.5);
@@ -246,8 +243,8 @@
       addWire([[-22, -4,222],[-32,-68,218],[-35,-112,205]], 0xeab308, 1.5);
       // S3 (flag_servo MG996R 180: -86,-114,169)
       addWire([[-38, -2,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
-      // S4 (centered winch_servo MG996R 360 + ratchet on mast_brace: -34, 18, 442)
-      addWire([[ -20, 16,222],[-92, 18,228],[-92, 16,434],[-38, 18,442]], 0xfacc15, 1.6);
+      // S4 (climb_servo MG996R 360 driving rack-and-pinion on right frame: +130, 39, 325)
+      addWire([[ 38, 16,222],[ 92, 24,228],[ 96, 36,300],[120, 38,324]], 0xfacc15, 1.6);
       // S5 (hook_servo MG996R 360 bar-trolley dynamic cable!)
       s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
       wireGroup.add(s5WireMesh);
@@ -356,15 +353,10 @@
     const climb = el.querySelector('#climb');
     if (climb) {
       climb.addEventListener('input', () => {
-        const s = +climb.value; // 0..120 mm: centered X=0 belt winds onto ratchet winch, pulling chassis UP off floor!
-        root.position.y = s; // in Three.js world Y = CAD Z (robot lifts UP off floor while hooks stay locked on bar!)
-        for (const n of CAR) parts[n]?.position.set(0, 0, -s); // hook_post slides cleanly INSIDE mast (490+120=610 < 615 crossbar!)
-        if (winchPiv) winchPiv.rotation.x = -(s / 69.1) * Math.PI * 2;
-        if (beltMesh) {
-          const baseH = 160.0; // belt spans Z=448..608 -> shortens cleanly to 40mm at s=120!
-          beltMesh.scale.z = Math.max(0.2, (baseH - s) / baseH);
-          beltMesh.position.z = 448.0 * (1 - beltMesh.scale.z);
-        }
+        const s = +climb.value; // 0..240 mm: Rack & Pinion M1.5 on 2x 3-stage slides (488mm -> 728mm <= 850mm!)
+        for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
+        for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
+        if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
         updateS5Wire(s);
         need = true;
       });
