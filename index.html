@@ -154,9 +154,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
     <div>
       <ul class="facts">
-        <li><span class="acc">Kích thước xuất phát (Luật V4):</span> <b>291,8 × 281,0 × 693,6 mm</b>, lọt gọn khung <b>300 × 300 × 850 mm</b> (trụ leo cố định cao sẵn qua xà 650 mm — bỏ 2 ray bi nặng, nhẹ hơn 450 g!).</li>
-        <li><span class="acc">Tời 1 chiều + Bánh cóc 5s:</span> Chỉ cần 1 sợi dây đai cuộn 1 chiều kéo thân robot lên khỏi sàn 120 mm; bánh cóc cơ học khóa cứng 100% qua 5 giây tắt nguồn (hết trận gạt tay chốt đỏ hạ xuống).</li>
-        <li><span class="acc">Tương tác 3D:</span> Kéo <b>Kéo tời leo xà</b> để xem robot tự nhấc lên 120 mm, bấm <b>Thử cắm cờ</b> để xem tay bình hành hạ thẳng đứng càng chữ U kẹp cán cờ, hoặc bật <b>Khung luật 300×300×850</b>.</li>
+        <li><span class="acc">Leo xà chuẩn vật lý (không xuyên xà, không kéo lệch):</span> 2 ống dẫn hướng cố định chỉ cao tới <b>490 mm</b> (khi nhấc lên +120 mm đỉnh chỉ đạt 610 mm &lt; xà 650 mm!), thanh trượt móc lồng êm bên trong; <b>tời dây đai S4 + bánh cóc gắn đúng tâm X = 0</b> kéo thẳng từ giữa thanh ngang xuống, cân bằng lực 50/50 hai bên!</li>
+        <li><span class="acc">Kẹp cờ 2 hàm khóa 360° + Cam tự mở:</span> 2 hàm kẹp bản lề ôm kín 360° quanh cán Ø8 mm (va chạm không rơi cờ!); khi tay bình hành S3 hạ đế cờ xuống tận đáy lỗ Ø45 đỉnh núi (88°), hành trình dư 88°→102° gạt cam <b>bung rộng cả 2 hàm ±36°</b> thả cờ cực chuẩn.</li>
+        <li><span class="acc">Tương tác 3D:</span> Kéo <b>Kéo tời leo xà</b> (xem dây đai tâm X=0 rút ngắn kéo robot lên 120 mm, không đụng xà), bấm <b>Thử cắm cờ</b> (xem 2 hàm kẹp màu cam bung mở tự động khi hạ hết tay!).</li>
       </ul>
     </div>
   </div>
@@ -196,8 +196,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
         <li><b>Di chuyển (M1–M4):</b> 4 động cơ DC TT 1:48 (ưu tiên nhông kim loại) gắn 4 bánh <b>Mecanum 65 mm</b> — đi thẳng, đi ngang, chéo, xoay tại chỗ (~0,66 m/s ở 7,4 V).</li>
         <li><b>Hút bóng (S1):</b> Servo <b>MG996R 360°</b> bên trái kéo trục giữa; bên phải 2 curoa tròn 2,5 mm trên puli 22 mm tỉ số 1:1 kéo 3 roller quay đồng tốc.</li>
         <li><b>Xả tầng 1 &amp; Máng tầng 2 (S2):</b> 1 servo <b>MG996R 180°</b> dùng thanh liên động có rãnh trượt: <code>90°</code> đóng kín, <code>90°→165°</code> đổ máng tầng 2 vào Rãnh 3 (+15đ) / Rãnh 2 (+10đ) / Rãnh 1 (+5đ), <code>90°→20°</code> bật cửa xả tầng 1 rộng 176 mm trượt dốc cam cho Human Player.</li>
-        <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành giữ cờ thẳng đứng; đầu tay là <b>càng chữ U kẹp trên cán cờ Ø8 mm</b> (dưới vòng gờ chặn, có 2 miếng mút EVA mỏng chống văng khi phanh) — chừa trống 100% đế Ø36–40 mm để ấn lọt đáy lỗ Ø45 đỉnh núi, lùi xe 6 cm tự trượt ra cực mượt!</li>
-        <li><b>Leo xà tự khóa (S4):</b> 2 trụ nhôm cố định cao sẵn 650 mm (bỏ 2 ray trượt bi nặng nề, nhẹ hơn ~450 g!) + servo <b>MG996R 360°</b> (9,4 kg·cm) kéo tời 1 chiều nhấc robot lên 120 mm + <b>bánh cóc cơ học</b> khóa cứng 5 giây sau tắt nguồn.</li>
+        <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành hạ cờ thẳng đứng xuống đúng đáy lỗ Ø45 (Z = 115 mm); đầu tay gắn <b>2 hàm kẹp bản lề khóa 360° quanh cán Ø8 mm</b> (chạy nhanh không rơi cờ) + cam tự động bung rộng 2 hàm ±36° ở cuối hành trình (88°→102°)!</li>
+        <li><b>Leo xà tự khóa (S4):</b> 2 ống dẫn hướng nhôm cố định cao 490 mm (đỉnh luôn dưới xà 650 mm khi nâng 120 mm!) + thanh trượt móc lồng bên trong; <b>tời MG996R 360° + tang R=11 mm + bánh cóc gắn đúng tâm X=0</b> trên thanh giằng, kéo 1 sợi dây đai thẳng đứng từ giữa thanh ngang xuống (dư tải 3,7×, cân bằng lực 2 bên, khóa cứng 5 giây tắt nguồn).</li>
         <li><b>Chạy dọc xà sang Vùng Nước (S5):</b> Servo <b>MG996R 360°</b> gắn bánh cao su ở đỉnh móc chạy dọc thanh xà từ <b>Khu vực Đất (+0.10)</b> vượt vạch băng keo sang <b>Khu vực Nước (+0.20)</b>.</li>
       </ul>
     </div>
@@ -380,7 +380,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <div class="dl">
     <div class="dl-card"><b>Tời dây đai + Bánh cóc leo xà (PETG — Mới V2)</b><a class="btn ghost" href="stl/toi-banh-coc-leo-xa-PETG.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Thanh liên động xả T1/T2 (PLA — Mới V2)</b><a class="btn ghost" href="stl/thanh-lien-dong-xa-PLA.stl" download>Tải STL</a></div>
-    <div class="dl-card"><b>Càng chữ U kẹp cán cờ (PLA — Mới V2)</b><a class="btn ghost" href="stl/tay-cam-co-PLA.stl" download>Tải STL</a></div>
+    <div class="dl-card"><b>Cụm 2 hàm kẹp cờ 360° (PLA — Mới V2)</b><a class="btn ghost" href="stl/tay-cam-co-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Dốc xả tầng 1 cho Human (PLA)</b><a class="btn ghost" href="stl/doc-xa-tang-1-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Roller hút (PLA ×3)</b><a class="btn ghost" href="stl/roller-hut-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Puli 22 mm (PLA ×3)</b><a class="btn ghost" href="stl/puli-22mm-PLA.stl" download>Tải STL</a></div>
