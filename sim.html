@@ -366,7 +366,7 @@ const mtx=new T.Matrix4(),HIDE=new T.Matrix4().makeScale(0,0,0);
 let alliance='red',mode='match';
 const S={};
 function reset(){
-  Object.assign(S,{x:0,y:0,th:0,v:0,w:0,low:[],up:[],flag:'robot',flagM:-1,gate:false,gate1:false,gateAng:0,chuteAng:120,trough:3,arm:95,armTarget:95,flagAnim:0,hook:0,hookUp:false,hang:0,hangS:0,hangLift:0,tilt:0,hopN:0,climbState:'none',contact:false,auto:null,autoTrav:false,hpX:null,hpLoadFx:0,intake:false,outtake:false,loadColor:'green',human:{g:0,o:0},sortQ:[],t:0,phase:'warm',clock:180,warm:10,running:true,outT:0,gateT:0,loadT:0,ended:false,released:0,troughFill:MOUNTS.map(()=>[[0,0,0,0],[0,0,0,0],[0,0,0,0]]),camMode:S.camMode||0,msg:'',msgT:0,score:0,mult:1,parts:{}});
+  Object.assign(S,{x:0,y:0,th:0,v:0,w:0,low:[],up:[],flag:'human',flagM:-1,gate:false,gate1:false,gateAng:0,chuteAng:120,trough:3,arm:82,armTarget:82,flagAnim:0,hook:0,hookUp:false,hang:0,hangS:0,hangLift:0,tilt:0,hopN:0,climbState:'none',contact:false,auto:null,autoTrav:false,hpX:null,hpLoadFx:0,intake:false,outtake:false,loadColor:'green',human:{g:0,o:0},sortQ:[],t:0,phase:'warm',clock:180,warm:10,running:true,outT:0,gateT:0,loadT:0,ended:false,released:0,troughFill:MOUNTS.map(()=>[[0,0,0,0],[0,0,0,0],[0,0,0,0]]),camMode:S.camMode||0,msg:'',msgT:0,score:0,mult:1,parts:{}});
   const st=START[alliance];S.x=st[0];S.y=st[1]-5;S.th=0;
   for(const b of balls){b.st='box';b.x=0;b.y=HALF+40;b.z=330;b.vx=b.vy=b.vz=0;b.m=-1;b.tr=-1;b.sd=-1;b.slot=-1;b.fr=false}
   if(mode==='free'){releaseAll(true);S.phase='play'}
@@ -470,7 +470,7 @@ function autoStep(dt){const A=S.auto;A.t+=dt;
   // phase 2: drive forward until the bar sits under both hook roofs
   const k=Math.min(1,A.t/1.4),e=k*k*(3-2*k);S.x=xp+(A.x1-xp)*e;S.y=yp+(A.y1-yp)*e;S.th=A.th1;S.v=S.w=0;
   if(k>=1){S.hang=1;S.hangS=A.s;S.climbState='lift';S.hangT=0;S.hookUp=false;S.autoTrav=true;S.auto=null;updatePadLabels();say('Xà đã nằm dưới 2 móc. Rút ray xuống: móc tì lên xà, robot tự nhấc lên…',2.8)}}
-function doFlag(){if(!canAct())return;if(S.flag!=='robot'){say(S.flag==='planted'?'Cờ đã cắm rồi':'Cờ đã rơi, không còn cờ');return}if(S.flagAnim)return;S.flagAnim=1;S.armTarget=20}
+function doFlag(){if(!canAct())return;if(S.flag==='human'){say('Chạy vào ô Tiếp tế (góc sân) để Human Player gài cờ lên robot trước nhé!',2.8);return}if(S.flag!=='robot'){say(S.flag==='planted'?'Cờ đã cắm rồi':'Cờ đã rơi, không còn cờ');return}if(S.flagAnim)return;S.flagAnim=1;S.armTarget=28}
 function doPull(){if(!canAct())return;
   if(S.hang){if(S.climbState!=='lower'){S.climbState='lower';S.autoTrav=false;say('Đẩy ray lên: robot hạ dần xuống sàn',2)}return}
   say('Bấm Leo xà (R) khi đứng gần xà: 2 ray nâng móc, robot tiến cho xà vào dưới móc rồi rút ray kéo thân lên',2.4)}
@@ -544,15 +544,15 @@ function step(dt){
   // mechanisms
   const chTarget=S.gate?(S.trough===3?-30:-45):120;S.gateAng+=Math.sign((S.gate1?95:0)-S.gateAng)*Math.min(Math.abs((S.gate1?95:0)-S.gateAng),240*dt);S.chuteAng+=Math.sign(chTarget-S.chuteAng)*Math.min(Math.abs(chTarget-S.chuteAng),300*dt);
   if(!S.hang){const hkT=S.hookUp?240:0;S.hook+=Math.sign(hkT-S.hook)*Math.min(Math.abs(hkT-S.hook),HOOKV*dt)}
-  // flag sequence
-  if(S.flagAnim){S.arm+=Math.sign(S.armTarget-S.arm)*Math.min(Math.abs(S.armTarget-S.arm),55*dt);
-    if(Math.abs(S.arm-S.armTarget)<0.1){
-      if(S.flagAnim===1){S.flagAnim=2;S.armTarget=4}
+  // flag sequence: smooth 3-stage approach above peak (28 deg) -> dip cleanly into hole (10 deg) -> retract (82 deg)
+  if(S.flagAnim){S.arm+=Math.sign(S.armTarget-S.arm)*Math.min(Math.abs(S.armTarget-S.arm),65*dt);
+    if(Math.abs(S.arm-S.armTarget)<0.2){
+      if(S.flagAnim===1){S.flagAnim=2;S.armTarget=10}
       else if(S.flagAnim===2){S.flagAnim=3;const r=flagTarget();
         if(r.ok){S.flag='planted';S.flagM=r.m;placePlantedFlag(r);say(`Cắm cờ thành công trên núi ${r.m+1}!`,2.5)}
-        else if(r.near){say(`Lệch ${Math.round(r.err)} mm, chưa vào lỗ. Lùi lại căn lại rồi cắm tiếp`,3)}
-        else say('Chưa thấy đỉnh núi trước cờ. Áp mũi robot sát chân núi (cách khoảng 2 cm) rồi bấm cắm cờ',3.2);
-        S.armTarget=95}
+        else if(r.near){say(`Lệch ${Math.round(r.err)} mm, chưa vào lỗ. Chỉnh cho vòng xanh rồi bấm Cắm cờ!`,3)}
+        else say('Chưa thấy đỉnh núi trước cờ. Áp mũi robot sát chân núi cho vòng ngắm xanh rồi bấm F',3.2);
+        S.armTarget=82}
       else if(S.flagAnim===3){S.flagAnim=0}}}
   // ball physics
   ballPhysics(dt,live);
@@ -569,7 +569,7 @@ function step(dt){
 function flagTarget(){ // where the flag base lands: 369 mm ahead of centre (design y -369)
   const [fx,fy]=d2w(-90,-369.4);let best=null;
   MOUNTS.forEach(([cx,cy],i)=>{const e=Math.hypot(fx-cx,fy-cy);if(!best||e<best.err)best={m:i,err:e,cx,cy}});
-  return {ok:best.err<=(mode==='learn'?24:14),near:best.err<90,err:best.err,m:best.m,cx:best.cx,cy:best.cy}}
+  return {ok:best.err<=48,near:best.err<130,err:best.err,m:best.m,cx:best.cx,cy:best.cy}}
 function placePlantedFlag(r){plantedFlag.visible=true;plantedFlag.position.copy(V(r.cx,r.cy,185));plantedFlag.rotation.set(0,-S.th,0)}
 
 function ballPhysics(dt,live){
@@ -687,6 +687,8 @@ function humanStep(dt,live){
   S.loadT-=dt;const lz=LOAD[alliance];
   const inLoad=overlapsRect(lz[0],lz[1],187.5,187.5);
   $('bLoad').classList.toggle('hot',inLoad);
+  // Human Player loads the Flag onto the robot when it first enters the Load Zone!
+  if(live&&inLoad&&S.flag==='human'){S.flag='robot';S.hpLoadFx=0.8;say('Human Player đã gài cờ lên tay cắm cờ!',2.6)}
   if(live&&inLoad&&S.loadT<=0&&hopperSpot()){
     const want=S.loadColor==='green'?false:true;
     const idx=balls.findIndex(b=>b.st==='human'&&b.o===want);
@@ -844,7 +846,7 @@ function hud(){
   else if(S.phase==='warm'){tm.textContent=Math.ceil(S.warm)+'s';ph.textContent='Xả bóng, robot đứng yên';tm.classList.add('warm')}
   else{const c=Math.ceil(S.clock);tm.textContent=Math.floor(c/60)+':'+String(c%60).padStart(2,'0');ph.textContent=S.phase==='play'?(mode==='skills'?'Thử thách':'Thi đấu'):'Chấm điểm';tm.classList.toggle('warm',S.clock<=30)}
   $('stLow').textContent=`Tầng 1: ${(S.low||[]).length+(S.liftN||0)} quả`+(S.intake?' · đang hút':S.gate1?' · đang xả':'');$('stUp').textContent=`Tầng 2: ${S.hopN||0} quả`;
-  $('stFlag').textContent=S.flag==='robot'?'Cờ: trên robot':S.flag==='planted'?`Cờ: đã cắm (${S.parts.flag} điểm)`:'Cờ: đã rơi';
+  $('stFlag').textContent=S.flag==='human'?'Cờ: chỗ Human (vào ô Tiếp tế lấy)':S.flag==='robot'?'Cờ: đã gài trên robot':S.flag==='planted'?`Cờ: đã cắm (${S.parts.flag} điểm)`:'Cờ: đã rơi';
   const lv=climbLevel();$('stHang').textContent='Leo xà: '+(lv===2?'Khu vực Nước +0.20':lv===1?'Khu vực Đất +0.10':S.hang?'đang kéo lên':lv===0.5?'chạm xà +0.05':'chưa');
   $('stHuman').textContent=`Human: ${S.human.g} xanh, ${S.human.o} cam`;
 }
