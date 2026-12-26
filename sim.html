@@ -123,6 +123,11 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
       <button class="choice sel" data-v="4w"><b>🚗 4 Bánh Mecanum</b><small>Đi ngang 360° (Q/C) · 1 thanh răng phải</small></button>
       <button class="choice" data-v="2w"><b>⚙️ 2 Bánh — Dual Rack 20 kg</b><small>2 thanh răng trái/phải + SG90 kẹp cờ riêng</small></button>
     </div>
+    <div class="lab">Chế độ Leo xà</div>
+    <div class="choices" id="climbChoices">
+      <button class="choice sel" data-v="free"><b>🧗 Leo đại (Vật lý rớt thật!)</b><small>Tự lái áp xà bất kỳ đâu · Lệch &gt;18°, 1 móc hay nặng mũi → trượt rớt &amp; văng bóng!</small></button>
+      <button class="choice" data-v="assist"><b>🎯 Hỗ trợ tự căn xà</b><small>Tự căn góc vuông xà · Chạy lố đầu xà hoặc quá tải vẫn rớt thật</small></button>
+    </div>
     <div class="lab">Liên minh</div>
     <div class="choices" id="allianceChoices">
       <button class="choice sel" data-v="red"><b style="color:var(--red)">Đỏ</b><small>Xuất phát bên trái, xà bên trái</small></button>
@@ -186,7 +191,7 @@ const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').textContent='Không tải được thư viện 3D. Kiểm tra mạng rồi mở lại trang.';throw new Error('no three')}
 const T=THREE;
 const D2R=Math.PI/180;
-const HOOKV=38; // mm/s: worm motor 40 rpm, 18 mm pitch pinion
+const hookV=()=>variant==='2w'?44:28; // mm/s: 4W (1:1.67 gear reduction) ~28 mm/s, 2W (1:1 dual-rack) ~44 mm/s
 const mobile=matchMedia('(pointer:coarse)').matches;
 
 /* ---------- field data (mm, x right, y toward far fence, z up) ---------- */
@@ -389,10 +394,10 @@ inst.instanceColor.needsUpdate=true;
 const mtx=new T.Matrix4(),HIDE=new T.Matrix4().makeScale(0,0,0);
 
 /* ---------- game state ---------- */
-let alliance='red',mode='match';
+let alliance='red',mode='match',climbMode='free';
 const S={};
 function reset(){
-  Object.assign(S,{x:0,y:0,th:0,v:0,w:0,low:[],up:[],flag:'human',flagM:-1,gate:false,gate1:false,gateAng:0,chuteAng:120,trough:3,arm:82,armTarget:82,flagAnim:0,hook:0,hookUp:false,hang:0,hangS:0,hangLift:0,tilt:0,hopN:0,climbState:'none',contact:false,auto:null,autoTrav:false,hpX:null,hpLoadFx:0,intake:false,outtake:false,loadColor:'green',human:{g:0,o:0},sortQ:[],t:0,phase:'warm',clock:180,warm:10,running:true,outT:0,gateT:0,loadT:0,ended:false,released:0,troughFill:MOUNTS.map(()=>[[0,0,0,0],[0,0,0,0],[0,0,0,0]]),camMode:S.camMode||0,msg:'',msgT:0,score:0,mult:1,parts:{}});
+  Object.assign(S,{x:0,y:0,th:0,v:0,w:0,low:[],up:[],flag:'human',flagM:-1,gate:false,gate1:false,gateAng:0,chuteAng:120,trough:3,arm:82,armTarget:82,flagAnim:0,hook:0,hookUp:false,hang:0,hangS:0,hangLift:0,tilt:0,roll:0,fall:null,climbRisk:null,hopN:0,climbState:'none',contact:false,auto:null,autoTrav:false,hpX:null,hpLoadFx:0,intake:false,outtake:false,loadColor:'green',human:{g:0,o:0},sortQ:[],t:0,phase:'warm',clock:180,warm:10,running:true,outT:0,gateT:0,loadT:0,ended:false,released:0,troughFill:MOUNTS.map(()=>[[0,0,0,0],[0,0,0,0],[0,0,0,0]]),camMode:S.camMode||0,msg:'',msgT:0,score:0,mult:1,parts:{}});
   const st=START[alliance];S.x=st[0];S.y=st[1]-5;S.th=0;
   for(const b of balls){b.st='box';b.x=0;b.y=HALF+40;b.z=330;b.vx=b.vy=b.vz=0;b.m=-1;b.tr=-1;b.sd=-1;b.slot=-1;b.fr=false}
   if(mode==='free'){releaseAll(true);S.phase='play'}
@@ -476,18 +481,100 @@ function say(t,s=2.6){S.msg=t;S.msgT=s;const h=$('hint');h.textContent=t;h.class
 function canAct(){return S.phase==='play'||untimed()}
 function untimed(){return mode==='free'||mode==='demo'||mode==='learn'}
 function toggleGate(on){if(!canAct())return;S.gate=on;$('bGate').classList.toggle('on',on)}
-function toggleTrough(){S.trough=S.trough===3?2:3;updatePadLabels();say(S.trough===3?'Máng hạ 30°: đổ lên rãnh 3 (15 điểm/quả)':'Máng hạ 45°: đổ lên rãnh 2 (10 điểm/quả)',1.8)}
+function toggleTrough(){S.trough=S.trough===3?2:3;updatePadLabels();say(S.trough===3?'Máng hạ 30°: đổ lên rãnh 3':'Máng hạ 45°: đổ lên rãnh 2',1.8)}
 function toggleLoad(){S.loadColor=S.loadColor==='green'?'orange':'green';updatePadLabels();say(S.loadColor==='green'?'Human sẽ nạp Mầm Cây (xanh) vào tầng trên':'Human sẽ nạp bóng cam vào tầng trên, đổ ra ở Khu vực Chữa Cháy',2)}
 function toggleHook(){autoClimb()}
+function barFreeInfo(){
+  const B=BARS[alliance], f=fwd();
+  const H=[S.x+5*f[0],S.y+5*f[1]];
+  const rx=H[0]-B.a[0], ry=H[1]-B.a[1];
+  const s=rx*B.u[0]+ry*B.u[1];
+  const dist=rx*-B.u[1]+ry*B.u[0];
+  // Angle error from perpendicular to bar (0 deg = perfectly perpendicular)
+  const dotAlong=Math.abs(f[0]*B.u[0]+f[1]*B.u[1]);
+  const yawErr=Math.asin(Math.min(1,dotAlong))/D2R;
+  return {B,s,dist,yawErr};
+}
+function triggerFall(reason, sideSign=1){
+  const z0=Math.max(S.hangLift||0, 48);
+  const f=fwd(), r=rgt();
+  S.hang=0; S.climbState='none'; S.hookUp=false; S.auto=null; S.autoTrav=false; S.climbRisk=null;
+  S.v=0; S.w=0; S.vs=0;
+  S.fall={
+    z:z0, vz:65,
+    vx:-f[0]*240 + r[0]*sideSign*130,
+    vy:-f[1]*240 + r[1]*sideSign*130,
+    pitch:Math.max(S.tilt||0, 0.22),
+    roll:sideSign*0.38,
+    vPitch:1.9,
+    vRoll:sideSign*2.6,
+    bounces:0,
+    recover:0
+  };
+  // Spill balls realistically from open Tier 2 hopper & front of Tier 1 bin!
+  robot.updateMatrixWorld(true);
+  let spilled=0;
+  for(let i=0;i<NB;i++){
+    const b=balls[i];
+    if(b.st==='hop'||b.st==='chute'||(b.st==='low'&&Math.random()<0.45)){
+      const lp=b.st==='low'?P(b.X,b.Y,lowZ(b.Y,b.layer||0)):P(b.X||0,b.Y||0,hopZ(b.Y||0));
+      const wp=lean.localToWorld(lp);
+      b.x=wp.x; b.y=-wp.z; b.z=Math.max(BR+10,wp.y);
+      b.vx=S.fall.vx*0.8 + rnd(-480,480);
+      b.vy=S.fall.vy*0.8 + rnd(-480,480);
+      b.vz=rnd(220,760);
+      b.st='air'; b.fr=false; b.layer=0;
+      spilled++;
+    }
+  }
+  updatePadLabels();
+  say(`💥 RỚT XÀ! ${reason}`+(spilled?` — Văng ${spilled} bóng ra sân!`:''), 4.4);
+}
 function autoClimb(){if(!canAct())return;
-  if(S.hang){say('Robot đang treo. Bấm Thả khỏi xà (T) nếu muốn xuống',2.4);return}
+  if(S.fall){say('Robot đang rơi/lấy lại thăng bằng…',1.6);return}
+  if(S.hang){say('Robot đang treo. Bấm Hạ khỏi xà (T) nếu muốn xuống',2.4);return}
   if(S.auto){S.auto=null;S.hookUp=false;updatePadLabels();say('Đã hủy leo xà',1.6);return}
+  // Free-climb ("Leo đại") mode: player can raise hooks anywhere and attempt climbing even crooked/near edge/overloaded!
+  if(climbMode==='free'&&mode!=='demo'){
+    if(!S.hookUp&&S.hook<180){
+      S.hookUp=true;updatePadLabels();
+      say(`Leo đại: Đang nâng móc 240 mm (${variant==='2w'?'2W 44 mm/s':'4W 28 mm/s'}) — lái áp sát xà rồi bấm R lần nữa để kéo lên!`,3.2);
+      return;
+    }
+    if(S.hook<195){say(`Móc đang nâng (${Math.round(S.hook)}/240 mm), chờ móc qua xà rồi bấm R kéo lên!`,2.2);return}
+    const info=barFreeInfo();
+    if(Math.abs(info.dist)>165||info.s<-80||info.s>info.B.len+80){
+      S.hookUp=false;updatePadLabels();
+      say('Móc đang ở khoảng trống (chưa áp tới thanh xà) — thu móc xuống! Lái sát xà rồi thử lại.',2.8);
+      return;
+    }
+    const ballsOn=S.low.length+S.up.length;
+    const maxSafe=variant==='2w'?28:20;
+    const edgeL=info.s<95, edgeR=info.s>info.B.len-95;
+    const crooked=info.yawErr>18;
+    const farSlip=Math.abs(info.dist)>88;
+    const overload=ballsOn>maxSafe;
+    S.hang=1; S.hangS=clamp(info.s,20,info.B.len-20); S.climbState='lift'; S.hangT=0; S.hookUp=false; S.autoTrav=false;
+    S.climbRisk={
+      edge: edgeL?-1:(edgeR?1:0),
+      crooked, yawErr:info.yawErr, farSlip, overload, ballsOn, maxSafe,
+      slipAt: farSlip?32:(edgeL||edgeR)?42:crooked?58:overload?88:999,
+      sideSign: edgeL?-1:(edgeR?1:(Math.random()<0.5?-1:1))
+    };
+    updatePadLabels();
+    if(S.climbRisk.slipAt<999){
+      say('⚠️ Đang kéo leo đại (tư thế mất cân bằng — cẩn thận trượt rớt xà!)…',2.8);
+    } else {
+      say('Đã móc xà chắc chắn! Đang rút thanh răng kéo robot lên… (Bấm E để chạy dọc xà)',2.8);
+    }
+    return;
+  }
   const B=BARS[alliance],land=B.div*B.len;const rx=S.x-B.a[0],ry=S.y-B.a[1];let sA=rx*B.u[0]+ry*B.u[1];const dist=rx*-B.u[1]+ry*B.u[0];
   if(Math.abs(dist)>560||sA<-150||sA>land+260){say('Chạy tới gần xà của liên minh mình, đoạn sát rào (Khu vực Đất, vạch vàng), rồi bấm Leo xà',3.2);return}
   sA=clamp(sA,90,land-70);let n=[-B.u[1],B.u[0]];const f0=fwd();if(n[0]*f0[0]+n[1]*f0[1]<0)n=[-n[0],-n[1]];
   const H=[B.a[0]+B.u[0]*sA,B.a[1]+B.u[1]*sA];
   S.auto={t:0,x0:S.x,y0:S.y,th0:S.th,x1:H[0]-5*n[0],y1:H[1]-5*n[1],th1:Math.atan2(n[0],n[1]),s:sA};S.hookUp=true;S.v=S.w=0;updatePadLabels();
-  say('Tự leo: 2 ray trượt nâng móc 240 mm (motor trục vít mất khoảng 6 giây), rồi tiến cho xà vào dưới 2 móc…',3)}
+  say(`Tự căn leo xà: 2 ray nâng móc 240 mm (${variant==='2w'?'2W 44 mm/s':'4W giảm tốc 1:1.67 · 28 mm/s'}), rồi tiến vào dưới 2 móc…`,3)}
 function autoStep(dt){const A=S.auto;A.t+=dt;
   // phase 1: back off to stand 130 mm in front of the bar while both slides rise (hooks must clear the bar before the robot goes under it)
   const xp=A.x1-130*Math.sin(A.th1),yp=A.y1-130*Math.cos(A.th1);
@@ -495,7 +582,10 @@ function autoStep(dt){const A=S.auto;A.t+=dt;
     if(k>=1&&S.hook>=239.5){A.ph=2;A.t=0}return}
   // phase 2: drive forward until the bar sits under both hook roofs
   const k=Math.min(1,A.t/1.4),e=k*k*(3-2*k);S.x=xp+(A.x1-xp)*e;S.y=yp+(A.y1-yp)*e;S.th=A.th1;S.v=S.w=0;
-  if(k>=1){S.hang=1;S.hangS=A.s;S.climbState='lift';S.hangT=0;S.hookUp=false;S.autoTrav=true;S.auto=null;updatePadLabels();say('Xà đã nằm dưới 2 móc. Rút ray xuống: móc tì lên xà, robot tự nhấc lên…',2.8)}}
+  if(k>=1){const ballsOn=S.low.length+S.up.length;const maxSafe=variant==='2w'?30:24;
+    S.hang=1;S.hangS=A.s;S.climbState='lift';S.hangT=0;S.hookUp=false;S.autoTrav=true;S.auto=null;
+    S.climbRisk=(ballsOn>maxSafe&&mode!=='demo')?{overload:true,ballsOn,maxSafe,slipAt:95,sideSign:1}:null;
+    updatePadLabels();say('Xà đã nằm dưới 2 móc. Rút ray xuống: móc tì lên xà, robot tự nhấc lên…',2.8)}}
 function doFlag(){if(!canAct())return;if(S.flag==='human'){say('Chạy vào ô Tiếp tế (góc sân) để Human Player gài cờ lên robot trước nhé!',2.8);return}if(S.flag!=='robot'){say(S.flag==='planted'?'Cờ đã cắm rồi':'Cờ đã rơi, không còn cờ');return}if(S.flagAnim)return;S.flagAnim=1;S.armTarget=28}
 function doPull(){if(!canAct())return;
   if(S.hang){if(S.climbState!=='lower'){S.climbState='lower';S.autoTrav=false;say('Đẩy ray lên: robot hạ dần xuống sàn',2)}return}
@@ -547,13 +637,32 @@ function step(dt){
   const trav=live&&(keys.KeyE||btnHeld.trav||(gp&&gp.trav)||(mode==='demo'&&G.trav));
   $('bIn').classList.toggle('on',!!S.intake);$('bOut').classList.toggle('on',!!S.gate1);$('bTrav').classList.toggle('on',!!trav);
   // Drive: 4W Mecanum (Q/C strafe enabled) vs 2W Dual-Rack (2 rear drive wheels + front casters, faster climb!)
-  const strafe=(variant==='4w'&&live&&!S.hang&&!S.auto&&!S.flagAnim)?((keys.KeyC?1:0)-(keys.KeyQ?1:0)):0;
+  const canMove=live&&!S.hang&&!S.auto&&!S.flagAnim&&!S.fall;
+  const strafe=(variant==='4w'&&canMove)?((keys.KeyC?1:0)-(keys.KeyQ?1:0)):0;
   const VMAX=(variant==='2w'?580:640)*slow,WMAX=2.8*slow;
-  const tv=(live&&!S.hang&&!S.auto&&!S.flagAnim)?iy*VMAX:0, tw=(live&&!S.hang&&!S.auto&&!S.flagAnim)?ix*WMAX*(1-0.25*Math.abs(iy)):0;
+  const tv=canMove?iy*VMAX:0, tw=canMove?ix*WMAX*(1-0.25*Math.abs(iy)):0;
   S.v+=Math.max(-2200*dt,Math.min(2200*dt,tv-S.v));S.w+=Math.max(-10*dt,Math.min(10*dt,tw-S.w));
   S.vs=(S.vs||0)+Math.max(-2200*dt,Math.min(2200*dt,strafe*VMAX*0.85-(S.vs||0)));
-  if(S.hookUp&&!S.auto&&!S.hang&&S.hook>=230&&!barNear())S.hookUp=false;
-  if(S.auto&&!S.hang){autoStep(dt)}
+  if(climbMode!=='free'&&S.hookUp&&!S.auto&&!S.hang&&S.hook>=230&&!barNear())S.hookUp=false;
+  if(S.fall){
+    const F=S.fall;
+    F.vz-=9810*dt; F.z+=F.vz*dt;
+    S.x=clamp(S.x+F.vx*dt,-HALF+150,HALF-150);
+    S.y=clamp(S.y+F.vy*dt,-HALF+150,HALF-150);
+    F.pitch+=F.vPitch*dt; F.roll+=F.vRoll*dt;
+    if(F.z<=0){
+      F.z=0;
+      if(Math.abs(F.vz)>260&&F.bounces<2){
+        F.vz=-F.vz*0.32; F.vx*=0.55; F.vy*=0.55; F.vPitch*=-0.45; F.vRoll*=-0.45; F.bounces++;
+      } else {
+        F.vz=0; F.vx*=Math.exp(-dt*7); F.vy*=Math.exp(-dt*7);
+        F.pitch*=Math.exp(-dt*6); F.roll*=Math.exp(-dt*6);
+        F.vPitch=0; F.vRoll=0; F.recover+=dt;
+        if(F.recover>0.65){S.fall=null;S.tilt=0;S.roll=0;S.hangLift=0;}
+      }
+    }
+    if(S.fall){S.hangLift=F.z; S.tilt=clamp(F.pitch,-0.75,0.85); S.roll=clamp(F.roll,-0.85,0.85);}
+  } else if(S.auto&&!S.hang){autoStep(dt)}
   else if(!S.hang){
     const nth=S.th+S.w*dt, f=[Math.sin(nth),Math.cos(nth)], r=[Math.cos(nth),-Math.sin(nth)];
     let nx=S.x+(f[0]*S.v+r[0]*(S.vs||0))*dt,ny=S.y+(f[1]*S.v+r[1]*(S.vs||0))*dt;
@@ -562,8 +671,8 @@ function step(dt){
       const C=robotCorners(nx,ny,nth);for(const p of C){if(p[0]>HALF)nx-=p[0]-HALF;if(p[0]<-HALF)nx+=-HALF-p[0];if(p[1]>HALF)ny-=p[1]-HALF;if(p[1]<-HALF)ny+=-HALF-p[1]}
       for(const [cx,cy] of MOUNTS){const pv=obbVsAabb(nx,ny,nth,cx,cy,200,200);if(pv){nx+=pv[0];ny+=pv[1]}}
       for(const k in BARS)for(const p of [BARS[k].a,BARS[k].b]){const pv=obbVsAabb(nx,ny,nth,p[0],p[1],15,15);if(pv){nx+=pv[0];ny+=pv[1]}}
-      // raised hook cannot pass under a bar except where it catches
-      if(S.hook>200){for(const k in BARS){const B=BARS[k];const f2=[Math.sin(nth),Math.cos(nth)];const H=[nx+5*f2[0],ny+5*f2[1]];const rx=H[0]-B.a[0],ry=H[1]-B.a[1];const s=rx*B.u[0]+ry*B.u[1];const d=rx*-B.u[1]+ry*B.u[0];
+      // In assist mode only, prevent driving past bar while raised; in free ("leo đại") mode allow positioning freely!
+      if(climbMode!=='free'&&S.hook>200){for(const k in BARS){const B=BARS[k];const f2=[Math.sin(nth),Math.cos(nth)];const H=[nx+5*f2[0],ny+5*f2[1]];const rx=H[0]-B.a[0],ry=H[1]-B.a[1];const s=rx*B.u[0]+ry*B.u[1];const d=rx*-B.u[1]+ry*B.u[0];
         const Ho=[S.x+5*Math.sin(S.th),S.y+5*Math.cos(S.th)];const d0=(Ho[0]-B.a[0])*-B.u[1]+(Ho[1]-B.a[1])*B.u[0];
         if(s>0&&s<B.len&&Math.sign(d)!==Math.sign(d0)&&Math.abs(d0)>0.5){nx=S.x;ny=S.y}}}
     }
@@ -580,7 +689,7 @@ function step(dt){
   {const sp=(S.intake?1:S.gate1?-1:0)*dt*12;for(const g of rollers)g.rotation.x+=sp}
   // mechanisms: when intaking, gate lifts 32 deg so balls stream in under gate; when discharging (K), opens 95 deg!
   const chTarget=S.gate?(S.trough===3?-30:-45):120;const gTgt=S.gate1?95:(S.intake?32:0);S.gateAng+=Math.sign(gTgt-S.gateAng)*Math.min(Math.abs(gTgt-S.gateAng),280*dt);S.chuteAng+=Math.sign(chTarget-S.chuteAng)*Math.min(Math.abs(chTarget-S.chuteAng),300*dt);
-  if(!S.hang){const hkT=S.hookUp?240:0;S.hook+=Math.sign(hkT-S.hook)*Math.min(Math.abs(hkT-S.hook),HOOKV*dt)}
+  if(!S.hang){const hkT=S.hookUp?240:0;S.hook+=Math.sign(hkT-S.hook)*Math.min(Math.abs(hkT-S.hook),hookV()*dt)}
   // flag sequence: smooth 3-stage approach above peak (28 deg) -> dip cleanly into hole (10 deg) -> retract (82 deg)
   if(S.flagAnim){S.arm+=Math.sign(S.armTarget-S.arm)*Math.min(Math.abs(S.armTarget-S.arm),65*dt);
     if(Math.abs(S.arm-S.armTarget)<0.2){
@@ -764,17 +873,38 @@ function humanStep(dt,live){
 function overlapsRectPoint(b){const [X,Y]=w2d(b.x,b.y);return X>RB.x0-BR&&X<RB.x1+BR&&Y>RB.y0-BR&&Y<RB.y1+BR}
 
 function hangStep(dt,trav){const B=BARS[alliance];
-  if(!S.hang){S.contact=!!(S.hook>230&&barCheck()&&!barCheck().err);S.hangLift=Math.max(0,(S.hangLift||0)-400*dt);S.tilt=Math.max(0,(S.tilt||0)-dt*0.5);return}
+  if(S.fall)return;
+  if(!S.hang){S.contact=!!(S.hook>230&&barCheck()&&!barCheck().err);S.hangLift=Math.max(0,(S.hangLift||0)-400*dt);S.tilt=Math.max(0,(S.tilt||0)-dt*0.5);S.roll=(S.roll||0)*Math.exp(-dt*5);return}
   S.hangT+=dt;
+  const hv=hookV();
   // body height follows the hooks: contact at deck z 440 + hook travel; bar top at 662.5
   const liftOf=h=>Math.max(0,216.3-0.996*h);
-  if(S.climbState==='lift'){S.hook=Math.max(12,S.hook-HOOKV*dt);if(S.hook<=12){S.climbState='hang';say(S.autoTrav?'Đã treo ở Khu vực Đất. Đang chạy dọc xà sang Khu vực Nước…':'Đã treo ổn định ở Khu vực Đất!',3.2)}}
-  if(S.climbState==='lower'){S.hook=Math.min(240,S.hook+HOOKV*dt);if(S.hook>=230){S.hang=0;S.climbState='none';S.hookUp=true;say('Robot đã xuống sàn. Lùi ra khỏi xà rồi ray tự thu về',2.6);updatePadLabels()}}
+  if(S.climbState==='lift'){S.hook=Math.max(12,S.hook-hv*dt);if(S.hook<=12){S.climbState='hang';say(S.autoTrav?'Đã treo ở Khu vực Đất. Đang chạy dọc xà sang Khu vực Nước…':'Đã treo ổn định trên xà! Giữ E để chạy dọc xà sang Khu vực Nước',3.2)}}
+  if(S.climbState==='lower'){S.hook=Math.min(240,S.hook+hv*dt);if(S.hook>=230){S.hang=0;S.climbState='none';S.hookUp=true;S.climbRisk=null;say('Robot đã xuống sàn. Lùi ra khỏi xà rồi bấm R để thu móc',2.6);updatePadLabels()}}
   S.hangLift=liftOf(S.hook);
-  // hanging from the hooks in front of the centre of mass: nose tips up about 10 degrees once off the floor
-  S.tilt=Math.min(10*D2R,S.hangLift/60*10*D2R);
+  // Real-world climb stability & slip physics!
+  const rk=S.climbRisk;
+  const wobble=rk&&rk.slipAt<999 ? Math.sin(S.hangT*11)*0.12*(S.hangLift/Math.max(1,rk.slipAt)) : 0;
+  S.tilt=Math.min(10*D2R,S.hangLift/60*10*D2R) + (rk&&rk.overload?0.14*(S.hangLift/90):0);
+  S.roll=(rk&&rk.edge?rk.edge*0.26*(S.hangLift/50):0) + wobble;
+  if(rk&&S.climbState==='lift'&&S.hangLift>=rk.slipAt){
+    const msg=rk.farSlip?'Móc chỉ chạm mép ngoài xà nên tuột móc'
+      :rk.edge?'Chỉ móc 1 bên sát cột xà nên mất cân bằng lật nghiêng'
+      :rk.crooked?`Áp xà quá lệch góc (${Math.round(rk.yawErr)}° > 18°) làm móc trượt khỏi thanh xà`
+      :`Quá tải trọng tâm (${rk.ballsOn} bóng > ngưỡng ${rk.maxSafe} bóng của bản ${variant.toUpperCase()}) làm trượt thanh răng`;
+    triggerFall(msg, rk.sideSign||1);
+    return;
+  }
   const goT=S.autoTrav&&S.climbState==='hang';
-  if(S.climbState==='hang'&&(trav||goT)){S.hangS=Math.min(B.len-120,S.hangS+94*dt);if(goT&&S.hangS>B.div*B.len+60){S.autoTrav=false;say('Đã sang Khu vực Nước trên xà!',3)}}
+  if(S.climbState==='hang'&&(trav||goT)){
+    S.hangS+=94*dt;
+    if(goT&&S.hangS>B.div*B.len+60){S.autoTrav=false;say('Đã sang Khu vực Nước trên xà!',3)}
+    // Driving off the far end of the bar physically drops the robot!
+    if(S.hangS>B.len-42){
+      triggerFall('Chạy dọc xà quá đầu thanh xà nên 2 móc tuột ra ngoài', 1);
+      return;
+    }
+  }
   const H=[B.a[0]+B.u[0]*S.hangS,B.a[1]+B.u[1]*S.hangS];const f=fwd();S.x=H[0]-5*f[0];S.y=H[1]-5*f[1];
   if(trav||goT){hookRoller.rotation.y+=dt*6;for(const w of idlers)w.rotation.y+=dt*7}
 }
@@ -887,7 +1017,7 @@ function drawHumans(){const now=performance.now(),dt=Math.min(0.05,(now-hpLast)/
   const bx=warm?0:(alliance==='red'?-900:900);hpBox.position.copy(V(bx,HALF+330,0));hpBox.userData.arm.rotation.x=warm?-1.2:0;
   doorG.rotation.x=open?-1.2:0;doorO.rotation.x=open?-1.2:0}
 function syncRobot(){
-  robot.rotation.order='YXZ';robot.rotation.set(S.tilt||0,-S.th,0);robot.position.copy(V(S.x,S.y,S.hangLift||0));
+  robot.rotation.order='YXZ';robot.rotation.set(S.tilt||0,-S.th,S.roll||0);robot.position.copy(V(S.x,S.y,S.hangLift||0));
   if(S.hang){robot.position.set(0,0,0);robot.updateMatrixWorld(true);const hl=lean.localToWorld(P(0,-5,440+S.hook));
     const B=BARS[alliance];const H=[B.a[0]+B.u[0]*S.hangS,B.a[1]+B.u[1]*S.hangS];const target=V(H[0],H[1],662.5);
     // until the hook takes the weight the robot stays on the floor
@@ -922,14 +1052,14 @@ function hud(){
   else if(S.phase==='warm'){tm.textContent=Math.ceil(S.warm)+'s';ph.textContent='Xả bóng, robot đứng yên';tm.classList.add('warm')}
   else{const c=Math.ceil(S.clock);tm.textContent=Math.floor(c/60)+':'+String(c%60).padStart(2,'0');ph.textContent=S.phase==='play'?(mode==='skills'?'Thử thách':'Thi đấu'):'Chấm điểm';tm.classList.toggle('warm',S.clock<=30)}
   $('stLow').textContent=`Tầng 1: ${(S.low||[]).length+(S.liftN||0)} quả`+(S.intake?' · đang hút':S.gate1?' · đang xả':'');$('stUp').textContent=`Tầng 2: ${S.hopN||0} quả`;
-  $('stFlag').textContent=S.flag==='human'?'Cờ: chỗ Human (vào ô Tiếp tế lấy)':S.flag==='robot'?'Cờ: đã gài trên robot':S.flag==='planted'?`Cờ: đã cắm (${S.parts.flag} điểm)`:'Cờ: đã rơi';
-  const lv=climbLevel();$('stHang').textContent='Leo xà: '+(lv===2?'Khu vực Nước +0.20':lv===1?'Khu vực Đất +0.10':S.hang?'đang kéo lên':lv===0.5?'chạm xà +0.05':'chưa');
+  $('stFlag').textContent=S.flag==='human'?'Cờ: chỗ Human (vào ô Tiếp tế lấy)':S.flag==='robot'?'Cờ: đã gài trên robot':S.flag==='planted'?`Cờ: ${S.parts.flagState}`:'Cờ: đã rơi';
+  const lv=climbLevel();$('stHang').textContent='Leo xà: '+(S.fall?'💥 ĐANG RỚT!':lv===2?'Khu vực Nước':lv===1?'Khu vực Đất':S.hang?'đang kéo lên':lv===0.5?'chạm xà':S.hookUp?'đã nâng móc (bấm R kéo)':'chưa');
   $('stHuman').textContent=`Human: ${S.human.g} xanh, ${S.human.o} cam`;
 }
 function updatePadLabels(){
   $('bTrough').firstChild.textContent='Máng: rãnh '+S.trough;
   $('bLoad').firstChild.textContent='Human nạp: '+(S.loadColor==='green'?'xanh':'cam');
-  $('bHook').firstChild.textContent=S.auto?'Hủy leo':'Leo xà';$('bHook').classList.toggle('on',!!(S.auto||S.hang));
+  $('bHook').firstChild.textContent=S.auto?'Hủy leo':(climbMode==='free'&&S.hookUp&&!S.hang?'Kéo lên xà':'Leo xà');$('bHook').classList.toggle('on',!!(S.auto||S.hang||S.hookUp));
   $('bPull').disabled=!S.hang;
 }
 function resize(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:55;cam.updateProjectionMatrix()}
@@ -937,7 +1067,7 @@ addEventListener('resize',resize);
 
 /* ---------- menu ---------- */
 function pick(groupId,cb){const g=$(groupId);g.addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b)return;g.querySelectorAll('.choice').forEach(x=>x.classList.toggle('sel',x===b));cb(b.dataset.v)})}
-pick('allianceChoices',v=>alliance=v);pick('modeChoices',v=>mode=v);
+pick('allianceChoices',v=>alliance=v);pick('modeChoices',v=>mode=v);pick('climbChoices',v=>climbMode=v);
 let paused=true;
 function openMenu(){paused=true;$('menu').style.display='flex';$('end').style.display='none'}
 function startGame(){$('menu').style.display='none';$('cap').style.display='none';goal.visible=false;reset();paused=false;$('camBtn').textContent='Camera: '+CAMS[S.camMode];

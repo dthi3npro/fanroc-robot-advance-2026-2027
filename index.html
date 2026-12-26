@@ -204,13 +204,21 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <h2>Đường truyền động V2: Tối ưu 4 DC TT + 5 Servo theo Luật V4</h2>
       <p>Mọi cơ cấu đều tuân thủ tuyệt đối <strong>Luật Robotics V4</strong> (chỉ dùng ≤ 4 động cơ DC TT vàng + ≤ 5 servo SG90/MG996R cắm thẳng ThingBot, không mạch driver ngoài, không hạ áp/tăng áp, không lò xo phóng).</p>
       <ul class="facts">
-        <li><b>Di chuyển (M1–M4):</b> 4 động cơ DC TT 1:48 (ưu tiên nhông kim loại) gắn 4 bánh <b>Mecanum 65 mm</b> — đi thẳng, đi ngang, chéo, xoay tại chỗ (~0,66 m/s ở 7,4 V).</li>
-        <li><b>Ăn bóng &amp; Nhả bóng cùng mặt trước (S1):</b> 1 servo <b>MG996R 360°</b> gắn trực tiếp ở má mũi phải kéo <b>1 roller dây thun duy nhất</b> (giống hệt Robot Base, bỏ sạch 3 roller + puli + curoa sau đuôi!): quay thuận cuốn bóng lên dốc cam 2 chiều vào kho 40 bóng, quay nghịch đẩy sạch bóng ra cho Human Player hoặc Khu Chữa Cháy!</li>
-        <li><b>Máng đổ tầng 2 &amp; Dây kéo mở kẹp cờ (S2):</b> 1 servo <b>MG996R 180°</b> tay quay 2 đầu: góc <code>90°→165°</code> mở máng tầng 2 đổ Rãnh 3/2/1 (+15/+10/+5đ); góc <code>90°→20°</code> kéo sợi dây dù đỏ chạy dọc tay bình hành <b>bung rộng 2 hàm kẹp cờ ±36°</b>!</li>
-        <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành hạ cờ thẳng đứng xuống đáy lỗ Ø45 (Z = 115 mm); 2 hàm kẹp xoay trên <b>2 chốt bản lề thép M3</b> trong khe clevis riêng (0 cắt nhau!), khóa kín 360° khi chạy và bung rộng khi <code>S2</code> kéo dây!</li>
-        <li><b>Leo xà Thanh răng – Bánh răng (S4):</b> 2 ray trượt bi 3 tầng (gọn thấp 488 mm khi chạy, vươn 240 mm lên 728 mm ≤ 850 mm!) + <b>thanh răng 240 mm &amp; bánh răng 12 răng M1.5 (PETG)</b> dẫn động bằng <b>servo MG996R 360° (9,4 kg·cm)</b> — lực đẩy/kéo ~10,4 kg dư tải 4,5×, chuẩn 100% Luật V4!</li>
-        <li><b>Chạy dọc xà sang Vùng Nước (S5):</b> Servo <b>MG996R 360°</b> gắn bánh cao su ở đỉnh móc chạy dọc thanh xà từ <b>Khu vực Đất (+0.10)</b> vượt vạch băng keo sang <b>Khu vực Nước (+0.20)</b>.</li>
+        <li><b>Di chuyển (M1–M4 / M1–M2):</b> <b>Bản 1 (4W)</b> dùng 4 DC TT 1:48 nhông kim loại + 4 bánh Mecanum 65 mm (~0,66 m/s ở 7,4 V); <b>Bản 2 (2W)</b> dùng 2 DC TT bánh sau + 2 bánh cầu trước để nhường 2 cổng TT cho roller &amp; chạy xà.</li>
+        <li><b>Ăn &amp; Nhả bóng mũi đơn + Tăng tốc 3.6:1 (Bản 4W):</b> <b>Bản 1 (4W)</b> gắn <code>S1 MG996R 360°</code> qua cặp bánh răng tăng tốc <b>36T→10T (M1.0, 3.6:1)</b> nâng tốc độ roller từ 55 RPM lên <b>~200 RPM (~440 mm/s)</b> mà vẫn dư &gt;50× lực cho bóng 2,7 g! <b>Bản 2 (2W)</b> dùng thẳng <code>M3 DC TT 1:48</code> (1:1 ~240 RPM).</li>
+        <li><b>Máng đổ tầng 2 (S2 / S1):</b> Servo <b>MG996R 180°</b> đẩy máng rộng 140 mm (đóng 120° lúc xuất phát, hạ −30°/−45° đổ Rãnh 3/2/1).</li>
+        <li><b>Cắm cờ (4W Càng chữ U vs 2W SG90 riêng):</b> <b>Bản 1 (4W)</b> dùng càng chữ U 1 khối + mút EVA ôm cổ cán Ø8 mm (cắm đáy lỗ Ø45 rồi lùi xe 6 cm tự trượt ra); <b>Bản 2 (2W)</b> có hẳn <b>servo xanh SG90 (S3)</b> gắn trực tiếp trên đầu tay cờ chủ động kẹp/mở 2 hàm bản lề thép.</li>
+        <li><b>Leo xà Thanh răng – Bánh răng + Giảm tốc thực tế:</b> <b>Bản 1 (4W)</b> gắn <code>S4 MG996R 360°</code> qua cặp bánh răng giảm tốc <b>12T→20T (M1.25, 1:1.67)</b> kéo bánh răng 12T M1.5 — hạ tải liên tục từ 2,98 xuống <b>1,78 kg·cm</b> (dư tải 2,2× liên tục / 5,3× stall, tốc độ ~26 mm/s, chống sụt áp ThingBot); <b>Bản 2 (2W)</b> dùng 2 servo <code>S4+S5</code> kéo 2 thanh răng 1:1 đối xứng (chỉ 1,22 kg·cm/bên, tốc độ ~42 mm/s)!</li>
+        <li><b>Chạy dọc xà sang Vùng Nước (S5 / M4):</b> Bánh cao su ở đỉnh móc chạy mượt trên 2 bạc đạn 624 vượt vạch băng keo sang Khu vực Nước.</li>
       </ul>
+      <h3 style="margin-top:18px">Bảng tính tỉ lệ truyền thực tế (2×18650 7,4V · Xe ~2,2 kg)</h3>
+      <table>
+        <thead><tr><th>Cụm truyền động</th><th>Bản 1 (4 Bánh Mecanum)</th><th>Bản 2 (2 Bánh Dual-Rack)</th></tr></thead>
+        <tbody>
+          <tr><td><b>Intake roller mũi</b></td><td><b>3.6:1 tăng tốc (36T→10T, M1.0)</b><br>S1 MG996R 55 RPM → <b>~200 RPM</b> (~440 mm/s)</td><td><b>1:1 trực tiếp</b><br>M3 DC TT 1:48 → <b>~240 RPM</b> (~530 mm/s)</td></tr>
+          <tr><td><b>Leo xà thanh răng</b></td><td><b>1:1.67 giảm tốc (12T→20T, M1.25)</b><br>S4 tải <b>1,78 kg·cm</b> (dư 2,2× liên tục · ~26 mm/s)</td><td><b>1:1 đối xứng 2 bên (S4+S5)</b><br>Tải chỉ <b>1,22 kg·cm/bên</b> (dư 3,2× · ~42 mm/s)</td></tr>
+        </tbody>
+      </table>
     </div>
     <svg class="rig" viewBox="0 0 380 460" role="img" aria-label="Sơ đồ đường truyền roller hút và thanh răng">
       <text x="12" y="22" style="font-weight:700">Roller hút, nhìn từ hông phải</text>
@@ -239,9 +247,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <h2>Chơi thử trận đấu 3D (FAnRoC Sim)</h2>
       <p>Lái thử robot Advance trên sân 3D có vật lý bóng thật, chế độ <strong>Xem demo</strong> và <strong>Học chơi 7 bước</strong> (hút tầng 1, xả cho Human, nạp tầng 2 đổ rãnh núi, cắm cờ và leo xà).</p>
     </div>
-    <a class="btn ghost" href="sim.html?v=12" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
+    <a class="btn ghost" href="sim.html?v=14" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
   </div>
-  <iframe class="frame sim" src="sim.html?v=12" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
+  <iframe class="frame sim" src="sim.html?v=14" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
 </div></section>
 
 <section class="band alt" id="huongdan"><div class="wrap">
@@ -251,11 +259,11 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <p>Đã có đầy đủ sách 12 bước tương tác cho cả <strong>Bản 1 (4 Bánh Mecanum)</strong> lẫn <strong>Bản 2 (2 Bánh — 2 Thanh Răng 20 kg + SG90 Kẹp Cờ)</strong>. Bấm chuyển phiên bản ngay trên thanh đầu sách hoặc ở đầu trang!</p>
     </div>
     <div class="btn-row">
-      <a class="btn ghost" href="guide.html?var=4w&v=4" target="_blank" rel="noopener">Mở sách Bản 1 (4W) ↗</a>
-      <a class="btn" href="guide.html?var=2w&v=4" target="_blank" rel="noopener">Mở sách Bản 2 (2W) ↗</a>
+      <a class="btn ghost" href="guide.html?var=4w&v=5" target="_blank" rel="noopener">Mở sách Bản 1 (4W) ↗</a>
+      <a class="btn" href="guide.html?var=2w&v=5" target="_blank" rel="noopener">Mở sách Bản 2 (2W) ↗</a>
     </div>
   </div>
-  <iframe class="frame guide" id="guideFrame" src="guide.html?var=4w&v=4" title="Hướng dẫn lắp robot advance" loading="lazy"></iframe>
+  <iframe class="frame guide" id="guideFrame" src="guide.html?var=4w&v=5" title="Hướng dẫn lắp robot advance" loading="lazy"></iframe>
 </div></section>
 
 <section class="band" id="video"><div class="wrap">
@@ -392,8 +400,10 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
   </div>
 
-  <h3 style="margin-top:28px">8 file in 3D (.STL) tách sẵn (Bản V3 — Siêu Gọn, Không Cửa Đập)</h3>
+  <h3 style="margin-top:28px">10 file in 3D (.STL) tách sẵn (Bản V3 — Đủ bộ bánh răng tỉ lệ truyền thực tế)</h3>
   <div class="dl">
+    <div class="dl-card"><b>Cặp bánh răng tăng tốc Intake 3.6:1 (36T→10T M1.0 · PLA — Bản 4W)</b><a class="btn ghost" href="stl/banh-rang-tang-toc-intake-36-10-PLA.stl" download>Tải STL</a></div>
+    <div class="dl-card"><b>Cặp bánh răng giảm tốc Leo xà 1:1.67 (12T→20T M1.25 · PETG — Bản 4W)</b><a class="btn ghost" href="stl/banh-rang-giam-toc-leo-12-20-PETG.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Roller mũi đơn giống Base (PLA ×1)</b><a class="btn ghost" href="stl/roller-hut-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Dốc cam 2 chiều thành cao 42mm chống vương vãi (PLA)</b><a class="btn ghost" href="stl/doc-xa-tang-1-PLA.stl" download>Tải STL</a></div>
     <div class="dl-card"><b>Bánh răng 12 răng M1.5 (PETG — Rack &amp; Pinion)</b><a class="btn ghost" href="stl/banh-rang-12-rang-PETG.stl" download>Tải STL</a></div>
@@ -426,7 +436,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="viewer.js?v=12"></script>
+<script src="viewer.js?v=14"></script>
 <script>
 (() => {
   const root = document.documentElement;
@@ -453,7 +463,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
         : 'Đang xem: 4 Bánh Mecanum (4 TT bánh đi ngang 360° + 5 Servo)';
       if (window.switchAdvVariant) window.switchAdvVariant(is2w ? 'm/robot2w' : 'm/robot');
       const gf = document.getElementById('guideFrame');
-      if (gf) gf.src = is2w ? 'guide.html?var=2w&v=4' : 'guide.html?var=4w&v=4';
+      if (gf) gf.src = is2w ? 'guide.html?var=2w&v=5' : 'guide.html?var=4w&v=5';
     };
     b4.addEventListener('click', () => setVar(false));
     b2.addEventListener('click', () => setVar(true));

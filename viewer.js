@@ -2,12 +2,12 @@
 (() => {
   const CAR = ['rack', 'rack_l', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley_motor', 'trolley'];
   const MID = ['slide_mid_r', 'slide_mid_l'];
-  const ROLL = [['roller', 'bands', 'axle']];
+  const ROLL = [['roller', 'bands', 'axle', 'intake_gear_roller']];
   const AXIS = [0, -0.087347, 0.996178];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'caster_mount_l', 'caster_mount_r', 'roller', 'intake_bracket', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'rack_l', 'pinion', 'pinion_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket', 'climb_bracket_l']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'caster_mount_l', 'caster_mount_r', 'roller', 'intake_bracket', 'intake_gear_drive', 'intake_gear_roller', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'rack_l', 'pinion', 'pinion_l', 'climb_gear_drive', 'climb_gear_driven', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket', 'climb_bracket_l']);
   const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'rack_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
@@ -142,10 +142,22 @@
         }
         spinners.push([piv, -1]);
       });
+      // 36T drive gear on S1 servo (3.6:1 speed-up meshing with 10T roller gear: spins opposite at 1/3.6 speed)
+      if (parts.intake_gear_drive) {
+        const box = new THREE.Box3().setFromObject(parts.intake_gear_drive.children[0]);
+        const local = root.worldToLocal(box.getCenter(new THREE.Vector3()));
+        const piv = new THREE.Group();
+        piv.position.copy(local);
+        root.add(piv);
+        root.remove(parts.intake_gear_drive);
+        parts.intake_gear_drive.position.sub(local);
+        piv.add(parts.intake_gear_drive);
+        spinners.push([piv, 1 / 3.6]);
+      }
     }
 
-    // Pinion(s) turn smoothly in mesh with M1.5 240mm rack(s) (56.5 mm per rev)
-    let pin = null, pinL = null;
+    // Pinion(s) + 1:1.67 climb reduction gear pair (12T -> 20T) turn smoothly in mesh with M1.5 240mm rack(s)
+    let pin = null, pinL = null, climbDrivePin = null;
     if (parts.pinion) {
       const box = new THREE.Box3().setFromObject(parts.pinion.children[0]);
       const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
@@ -155,6 +167,21 @@
       root.remove(parts.pinion);
       parts.pinion.position.sub(cc);
       pin.add(parts.pinion);
+      if (parts.climb_gear_driven) {
+        root.remove(parts.climb_gear_driven);
+        parts.climb_gear_driven.position.sub(cc);
+        pin.add(parts.climb_gear_driven);
+      }
+    }
+    if (parts.climb_gear_drive) {
+      const box = new THREE.Box3().setFromObject(parts.climb_gear_drive.children[0]);
+      const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
+      climbDrivePin = new THREE.Group();
+      climbDrivePin.position.copy(cc);
+      root.add(climbDrivePin);
+      root.remove(parts.climb_gear_drive);
+      parts.climb_gear_drive.position.sub(cc);
+      climbDrivePin.add(parts.climb_gear_drive);
     }
     if (parts.pinion_l) {
       const box = new THREE.Box3().setFromObject(parts.pinion_l.children[0]);
@@ -381,6 +408,7 @@
       for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
       for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
       if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
+      if (climbDrivePin) climbDrivePin.rotation.y = -(s / 56.5) * Math.PI * 2 * (20 / 12);
       if (pinL) pinL.rotation.y = -(s / 56.5) * Math.PI * 2;
       updateS5Wire(s);
       need = true;
