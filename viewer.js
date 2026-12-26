@@ -161,34 +161,59 @@
       gateP.add(parts.tier1_gate);
     }
 
-    // 3D Routed Wiring Harness inside Robot Advance (ThingBot Mèo -> M1..M4, S1..S5, PS2, 2x18650)
+    // 3D Routed Wiring Harness hugging exact inner walls (X=±92) & ceiling shelf (Z=143)
+    // Dynamic S5 cable follows hook_servo live when #climb slider moves 0..240 mm!
     let wireGroup = null;
+    let s5WireMesh = null;
+    const wireMat = col => new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 });
+    const buildTube = (pts, r = 1.6) => new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))),
+      24, r, 6, false
+    );
+    const updateS5Wire = (climbS = 0) => {
+      if (!s5WireMesh) return;
+      const hy = -15.6 + AXIS[1] * climbS;
+      const hz = 438.0 + AXIS[2] * climbS;
+      // Neatly routed up inside right wall (X=92) -> across crossbar -> into hook_servo!
+      const pts = [
+        [ 38, -20, 146],
+        [ 92, -16, 146],
+        [ 92,  -8, 250 + climbS * 0.35],
+        [ 92,  -4 + AXIS[1] * climbS * 0.7, 360 + AXIS[2] * climbS * 0.7],
+        [ 86,   0 + AXIS[1] * climbS, 418 + AXIS[2] * climbS],
+        [ 32,  -6 + AXIS[1] * climbS, 424 + AXIS[2] * climbS],
+        [  0,  hy, hz],
+      ];
+      s5WireMesh.geometry.dispose();
+      s5WireMesh.geometry = buildTube(pts, 1.5);
+    };
     if (isAdv) {
       wireGroup = new THREE.Group();
-      const addWire = (pts, colorHex, r = 2.0) => {
-        const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-        wireGroup.add(new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 22, r, 6, false),
-          new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 })
-        ));
-      };
-      // Power (red/black): Battery (-55,-35,32) -> Switch -> ThingBot (0,-35,142)
-      addWire([[-55,-35,36],[-88,-35,70],[-88,-35,138],[-28,-35,142]], 0xdc2626, 2.5);
-      addWire([[-45,-35,36],[-80,-30,72],[-80,-30,136],[-20,-30,142]], 0x111827, 2.5);
-      // PS2 6-pin cable: ThingBot -> Receiver (60,-35,142)
-      addWire([[24,-35,144],[42,-35,144],[56,-35,144]], 0x2563eb, 2.2);
-      // M1 & M2 (TT drive motors left/right)
-      addWire([[-28,-15,138],[-90,10,120],[-92,55,70],[-105,60,42]], 0xef4444, 1.8);
-      addWire([[ 28,-15,138],[ 90,10,120],[ 92,55,70],[ 105,60,42]], 0xef4444, 1.8);
-      // M3 (25GA-370 intake motor back left)
-      addWire([[-24,-10,138],[-90,30,135],[-92,95,105],[-115,95,78]], 0xf97316, 2.0);
-      // M4 (JGY-370 6V worm climb motor right side)
-      addWire([[ 28,-10,140],[ 90, 5,180],[ 92,35,280],[ 122,35,298]], 0xf97316, 2.2);
-      // S1 (SG90 Tier 1 gate), S2 (MG996R Tier 2 chute), S3/S4 (Flag servos left), S5 (Trolley service loop!)
-      addWire([[ 26,-45,142],[ 84,-68,122]], 0xeab308, 1.6);                          // S1
-      addWire([[  0,-45,146],[  0,-60,210],[  0,-90,235]], 0xeab308, 1.8);           // S2
-      addWire([[-30,-45,144],[-92,-80,155],[-118,-105,172]], 0xeab308, 1.8);         // S3/S4
-      addWire([[ 24,-25,146],[ 86,-10,240],[ 65,-10,330],[ 12,-5,420]], 0xfacc15, 1.8); // S5 (service loop)
+      const addWire = (pts, col, r = 1.6) => wireGroup.add(new THREE.Mesh(buildTube(pts, r), wireMat(col)));
+      // Power (+7.4V red & GND black): battery (-54,-37,35) -> power_switch (-92,-80,61) -> board (-36,-35,146)
+      addWire([[-78,-42,36],[-92,-56,42],[-92,-76,60]], 0xdc2626, 2.2);
+      addWire([[-92,-76,64],[-92,-62,102],[-92,-44,144],[-38,-38,146]], 0xdc2626, 2.2);
+      addWire([[-74,-34,36],[-90,-34,76],[-90,-34,143],[-38,-32,146]], 0x111827, 2.2);
+      // PS2 6-pin ribbon: board (+38,-22,147) -> receiver (+58,-22,147)
+      addWire([[38,-22,147],[48,-22,147],[58,-22,147]], 0x2563eb, 2.0);
+      // M1 (motor_l: -102,57,52) & M2 (motor_r: +102,57,52) hugging inner walls X=±92
+      addWire([[-38,  0,145],[-92, 12,143],[-92, 44,100],[-96, 56, 62]], 0xef4444, 1.6);
+      addWire([[ 38,  0,145],[ 92, 12,143],[ 92, 44,100],[ 96, 56, 62]], 0xef4444, 1.6);
+      // M3 (intake_motor: -108,88,90) hugging left wall
+      addWire([[-38, -6,145],[-92, 16,143],[-92, 68,118],[-102, 86, 92]], 0xf97316, 1.8);
+      // M4 (climb_motor JGY-370: +122,28,303) hugging right wall up to motor
+      addWire([[ 38, -8,146],[ 92, 10,152],[ 92, 24,240],[ 96, 28,292],[118, 28,300]], 0xf97316, 2.0);
+      // S1 (gate_servo: 78,-80,114) tucked under front-right shelf
+      addWire([[ 38,-44,145],[ 84,-56,142],[ 84,-76,124]], 0xeab308, 1.4);
+      // S2 (chute_servo: -35,-118,203) neat loop up to chute servo
+      addWire([[-22,-48,147],[-32,-84,158],[-35,-112,188]], 0xeab308, 1.5);
+      // S3 (flag_servo: -86,-114,169) & S4 (latch_servo: -61,-150,351 routed up along parallelogram arm!)
+      addWire([[-38,-44,146],[-84,-68,150],[-86,-106,168]], 0xeab308, 1.5);
+      addWire([[-38,-48,147],[-92,-88,162],[-108,-122,210],[-108,-124,300],[-104,-132,358],[-68,-148,354]], 0xfacc15, 1.4);
+      // S5 (hook_servo dynamic cable!)
+      s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
+      wireGroup.add(s5WireMesh);
+      updateS5Wire(0);
       root.add(wireGroup);
     }
 
@@ -279,6 +304,7 @@
         for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
         for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
         if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
+        updateS5Wire(s);
         need = true;
       });
     }
