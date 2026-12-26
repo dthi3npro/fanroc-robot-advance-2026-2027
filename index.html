@@ -161,6 +161,13 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
   </div>
 
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px">
+    <strong style="font-size:14.5px;margin-right:4px">Chọn phiên bản xem &amp; so sánh 3D:</strong>
+    <button type="button" id="btnVar4W" class="btn" style="background:var(--field)">🚗 Bản 1: 4 Bánh Mecanum (Đi ngang 360°)</button>
+    <button type="button" id="btnVar2W" class="btn ghost">⚙️ Bản 2: 2 Bánh — 2 Thanh Răng 20 kg + SG90 Kẹp Cờ Riêng</button>
+    <span id="varNote" class="note" style="margin-left:auto">Đang xem: 4 Bánh Mecanum (4 TT bánh + 5 Servo)</span>
+  </div>
+
   <div class="viewer" id="v-robot" data-model="m/robot">
     <canvas aria-label="Robot advance V2 3D"></canvas>
     <div class="vtop">
@@ -364,10 +371,12 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <a class="btn" href="robot-advance-cad-full.zip" download>Tải trọn bộ CAD (.zip)</a>
     </div>
     <div class="dl-card">
-      <div><b>CAD 3D Tổng thể (.obj / .stl)</b><p class="note">Mở trực tiếp trong SolidWorks, Fusion 360, Onshape, Blender, FreeCAD.</p></div>
+      <div><b>CAD 3D Tổng thể (.obj / .stl — Cả 2 bản)</b><p class="note">Mở trực tiếp trong SolidWorks, Fusion 360, Onshape, Blender, FreeCAD.</p></div>
       <div class="btn-row">
-        <a class="btn ghost" href="cad/robot-advance-full.obj" download>Tải .OBJ</a>
-        <a class="btn ghost" href="cad/robot-advance-full.stl" download>Tải .STL</a>
+        <a class="btn ghost" href="cad/robot-advance-full.obj" download>4W .OBJ</a>
+        <a class="btn ghost" href="cad/robot-advance-full.stl" download>4W .STL</a>
+        <a class="btn ghost" href="cad/robot-advance-2w-full.obj" download>2W .OBJ</a>
+        <a class="btn ghost" href="cad/robot-advance-2w-full.stl" download>2W .STL</a>
       </div>
     </div>
     <div class="dl-card">
@@ -422,6 +431,19 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     root.dataset.theme = next;
     localStorage.setItem('fanroc-adv-theme', next);
   });
+  const b4 = document.getElementById('btnVar4W'), b2 = document.getElementById('btnVar2W'), vn = document.getElementById('varNote');
+  if (b4 && b2) {
+    const setVar = (is2w) => {
+      b4.className = is2w ? 'btn ghost' : 'btn'; b4.style.background = is2w ? '' : 'var(--field)';
+      b2.className = is2w ? 'btn' : 'btn ghost'; b2.style.background = is2w ? 'var(--field)' : '';
+      if (vn) vn.textContent = is2w
+        ? 'Đang xem: 2 Bánh (2 TT lái + TT roller + TT chạy xà · SG90 kẹp cờ riêng + 2 MG996R kéo 2 thanh răng 20 kg!)'
+        : 'Đang xem: 4 Bánh Mecanum (4 TT bánh đi ngang 360° + 5 Servo)';
+      if (window.switchAdvVariant) window.switchAdvVariant(is2w ? 'm/robot2w' : 'm/robot');
+    };
+    b4.addEventListener('click', () => setVar(false));
+    b2.addEventListener('click', () => setVar(true));
+  }
 })();
 </script>
 </body>

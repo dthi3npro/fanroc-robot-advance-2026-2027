@@ -1,14 +1,14 @@
 // Upgraded interactive 3D viewer for Robot Advance V2 FAnRoC 2026–2027 (Full Luật V4 · Open-Source MIT)
 (() => {
-  const CAR = ['rack', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
+  const CAR = ['rack', 'rack_l', 'slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley_motor', 'trolley'];
   const MID = ['slide_mid_r', 'slide_mid_l'];
   const ROLL = [['roller', 'bands', 'axle']];
   const AXIS = [0, -0.087347, 0.996178];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'intake_bracket', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'pinion', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
-  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_fl', 'wheel_bl']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'caster_mount_l', 'caster_mount_r', 'roller', 'intake_bracket', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'rack_l', 'pinion', 'pinion_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket', 'climb_bracket_l']);
+  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'rack_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
     if (FORMEX5.has(n)) return 'formex5';
@@ -36,7 +36,9 @@
       return;
     }
     const base = el.dataset.model;
-    const isAdv = base === 'm/robot';
+    const isAdv = base === 'm/robot' || base === 'm/robot2w';
+    const is2W = base === 'm/robot2w';
+    if (el._cleanup) { el._cleanup(); el._cleanup = null; }
     let meta, buf;
     try {
       meta = await (await fetch(base + '.json')).json();
@@ -137,8 +139,8 @@
       });
     }
 
-    // Pinion turns smoothly in mesh with M1.5 240mm rack (56.5 mm per rev)
-    let pin = null;
+    // Pinion(s) turn smoothly in mesh with M1.5 240mm rack(s) (56.5 mm per rev)
+    let pin = null, pinL = null;
     if (parts.pinion) {
       const box = new THREE.Box3().setFromObject(parts.pinion.children[0]);
       const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
@@ -148,6 +150,16 @@
       root.remove(parts.pinion);
       parts.pinion.position.sub(cc);
       pin.add(parts.pinion);
+    }
+    if (parts.pinion_l) {
+      const box = new THREE.Box3().setFromObject(parts.pinion_l.children[0]);
+      const cc = root.worldToLocal(box.getCenter(new THREE.Vector3()));
+      pinL = new THREE.Group();
+      pinL.position.copy(cc);
+      root.add(pinL);
+      root.remove(parts.pinion_l);
+      parts.pinion_l.position.sub(cc);
+      pinL.add(parts.pinion_l);
     }
 
     // Luật V4 Legal Start Bounding Box (300 x 300 x 850 mm wireframe)
@@ -183,7 +195,7 @@
       linkHiP.position.set(...PIV_HI); root.add(linkHiP);
       root.remove(parts.link_hi); parts.link_hi.position.set(-PIV_HI[0], -PIV_HI[1], -PIV_HI[2]); linkHiP.add(parts.link_hi);
       root.add(flagHeadP);
-      for (const fn of ['holder', 'flag_pins', 'flag_pull_yoke', 'flag']) {
+      for (const fn of ['holder', 'flag_sg90_mount', 'flag_clamp_servo', 'flag_pins', 'flag_pull_yoke', 'flag']) {
         if (!parts[fn]) continue;
         root.remove(parts[fn]);
         flagHeadP.add(parts[fn]);
@@ -216,7 +228,7 @@
         18, 1.1, 6, false
       );
     };
-    if (isAdv && parts.holder) {
+    if (isAdv && parts.holder && !parts.flag_clamp_servo) {
       flagCordMesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
       root.add(flagCordMesh);
       updateFlagCord(0);
@@ -256,19 +268,28 @@
       addWire([[-30, 72,222],[-36, 40,222],[-36, 16,222]], 0x111827, 2.2);
       // PS2 6-pin ribbon: raised board (+38,16,223) -> receiver (+58,16,223)
       addWire([[38,16,223],[48,16,223],[58,16,223]], 0x2563eb, 2.0);
-      // M1..M4: 4x DC TT 1:48 Mecanum motors neatly hugging inner walls X=±92
-      addWire([[-38,  8,221],[-92, -18,215],[-92,-62, 90],[-100,-68, 32]], 0xef4444, 1.5);
-      addWire([[ 38,  8,221],[ 92, -18,215],[ 92,-62, 90],[ 100,-68, 32]], 0xef4444, 1.5);
-      addWire([[-38, 22,221],[-92,  34,215],[-92, 58, 90],[-100, 62, 32]], 0xf97316, 1.5);
-      addWire([[ 38, 22,221],[ 92,  34,215],[ 92, 58, 90],[ 100, 62, 32]], 0xf97316, 1.5);
-      // S1 (FRONT intake_servo MG996R 360 on right front cheek: +114,-126,84)
-      addWire([[ 38, -2,222],[ 92,-46,210],[ 96,-106,120],[112,-124, 88]], 0xeab308, 1.5);
-      // S2 (chute_servo MG996R 180 dual-linkage: -35,-118,203)
-      addWire([[-22, -4,222],[-32,-68,218],[-35,-112,205]], 0xeab308, 1.5);
-      // S3 (flag_servo MG996R 180: -86,-114,169)
-      addWire([[-38, -2,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
-      // S4 (climb_servo MG996R 360 driving rack-and-pinion on right frame: +130, 39, 325)
-      addWire([[ 38, 16,222],[ 92, 24,228],[ 96, 36,300],[120, 38,324]], 0xfacc15, 1.6);
+      // M1..M4 + S1..S5 wiring tailored cleanly to 4W Mecanum vs 2W Dual-Rack!
+      if (is2W) {
+        // 2W: M1/M2 rear drive TT, M3 front roller TT, M4 top trolley TT (dynamic!)
+        addWire([[-38, 22,221],[-92,  34,215],[-92, 58, 90],[-100, 62, 32]], 0xef4444, 1.5);
+        addWire([[ 38, 22,221],[ 92,  34,215],[ 92, 58, 90],[ 100, 62, 32]], 0xef4444, 1.5);
+        addWire([[ 38, -2,222],[ 92,-46,210],[ 96,-106,120],[114,-126, 88]], 0xf97316, 1.6); // M3 front roller TT
+        // S1 chute, S2 flag arm, S3 dedicated blue SG90 on holder, S4 left rack MG996R, S5 right rack MG996R
+        addWire([[-22, -4,222],[-32,-68,218],[-35,-112,205]], 0xeab308, 1.5);
+        addWire([[-38, -2,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
+        addWire([[-38, 16,222],[-92, 24,228],[-96, 36,300],[-120, 38,324]], 0xfacc15, 1.6); // S4 left rack
+        addWire([[ 38, 16,222],[ 92, 24,228],[ 96, 36,300],[ 120, 38,324]], 0xfacc15, 1.6); // S5 right rack
+      } else {
+        // 4W Mecanum: M1..M4 4x DC TT wheels
+        addWire([[-38,  8,221],[-92, -18,215],[-92,-62, 90],[-100,-68, 32]], 0xef4444, 1.5);
+        addWire([[ 38,  8,221],[ 92, -18,215],[ 92,-62, 90],[ 100,-68, 32]], 0xef4444, 1.5);
+        addWire([[-38, 22,221],[-92,  34,215],[-92, 58, 90],[-100, 62, 32]], 0xf97316, 1.5);
+        addWire([[ 38, 22,221],[ 92,  34,215],[ 92, 58, 90],[ 100, 62, 32]], 0xf97316, 1.5);
+        addWire([[ 38, -2,222],[ 92,-46,210],[ 96,-106,120],[112,-124, 88]], 0xeab308, 1.5);
+        addWire([[-22, -4,222],[-32,-68,218],[-35,-112,205]], 0xeab308, 1.5);
+        addWire([[-38, -2,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
+        addWire([[ 38, 16,222],[ 92, 24,228],[ 96, 36,300],[120, 38,324]], 0xfacc15, 1.6);
+      }
       // S5 (hook_servo MG996R 360 bar-trolley dynamic cable!)
       s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
       wireGroup.add(s5WireMesh);
@@ -336,7 +357,9 @@
     fit();
     controls.addEventListener('change', () => { need = true; });
 
+    let rafId = 0, alive = true;
     const loop = t => {
+      if (!alive) return;
       const dt = Math.min(0.05, (t - last) / 1000 || 0);
       last = t;
       if (spin !== 0) {
@@ -362,24 +385,24 @@
       }
       if (controls.update()) need = true;
       if (need) { renderer.render(scene, camera); need = false; }
-      requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
-    if (msg) msg.remove();
+    rafId = requestAnimationFrame(loop);
+    if (msg) msg.style.display = 'none';
 
     const climb = el.querySelector('#climb');
-    if (climb) {
-      climb.addEventListener('input', () => {
-        const s = +climb.value; // 0..240 mm: Rack & Pinion M1.5 on 2x 3-stage slides (488mm -> 728mm <= 850mm!)
-        for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
-        for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
-        if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
-        updateS5Wire(s);
-        need = true;
-      });
-    }
+    const onClimb = () => {
+      const s = +climb.value;
+      for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
+      for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
+      if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
+      if (pinL) pinL.rotation.y = -(s / 56.5) * Math.PI * 2;
+      updateS5Wire(s);
+      need = true;
+    };
+    if (climb) { climb.value = 0; climb.addEventListener('input', onClimb); }
 
-    el.addEventListener('click', e => {
+    const onClick = e => {
       const b = e.target.closest('button');
       if (!b) return;
       const a = b.dataset.act;
@@ -432,10 +455,31 @@
         el.querySelectorAll('button[data-act="filter"]').forEach(x => x.classList.toggle('active', x === b));
         applyVisuals();
       }
-    });
+    };
+    el.addEventListener('click', onClick);
 
-    new MutationObserver(() => { scene.background = bg(); need = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const mo = new MutationObserver(() => { scene.background = bg(); need = true; });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    el._cleanup = () => {
+      alive = false;
+      cancelAnimationFrame(rafId);
+      if (climb) climb.removeEventListener('input', onClimb);
+      el.removeEventListener('click', onClick);
+      mo.disconnect();
+      controls.dispose();
+      renderer.dispose();
+    };
   }
+
+  window.switchAdvVariant = (modelPath) => {
+    const el = document.getElementById('v-robot');
+    if (!el || el.dataset.model === modelPath) return;
+    el.dataset.model = modelPath;
+    const msg = el.querySelector('.vmsg');
+    if (msg) { msg.style.display = 'grid'; msg.textContent = 'Đang chuyển phiên bản 3D…'; }
+    build(el);
+  };
 
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { io.unobserve(e.target); build(e.target); }

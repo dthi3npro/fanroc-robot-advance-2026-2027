@@ -118,6 +118,11 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
   <div class="box">
     <h1>FAnRoC <span>Rừng Xanh</span> Sim</h1>
     <p>Lái con <b>Robot Advance V2 (Full Luật V4)</b> trên sân Robotics 2026–2027: <b>4 bánh Mecanum (4/4 DC TT vàng)</b> đi ngang/chéo cực nhanh (phím <b>Q/C</b>), 3 roller hút bóng vào tầng 1, cửa rộng 176 mm + dốc cam xả bóng cho Human Player lọc, phễu tầng 2 đổ đủ <b>3 rãnh núi (+5/+10/+15đ)</b>, tay cờ ống U tự nhả <b>(+40đ phủ xanh)</b> và <b>tời bánh cóc MG996R</b> giữ cứng 5 giây khi tắt nguồn + chạy dọc xà sang <b>Khu vực Nước (+0.20×)</b>.</p>
+    <div class="lab">Phiên bản Robot Advance V3</div>
+    <div class="choices" id="variantChoices">
+      <button class="choice sel" data-v="4w"><b>🚗 4 Bánh Mecanum</b><small>Đi ngang 360° (Q/C) · 1 thanh răng phải</small></button>
+      <button class="choice" data-v="2w"><b>⚙️ 2 Bánh — Dual Rack 20 kg</b><small>2 thanh răng trái/phải + SG90 kẹp cờ riêng</small></button>
+    </div>
     <div class="lab">Liên minh</div>
     <div class="choices" id="allianceChoices">
       <button class="choice sel" data-v="red"><b style="color:var(--red)">Đỏ</b><small>Xuất phát bên trái, xà bên trái</small></button>
@@ -304,10 +309,14 @@ const rollers=[];
 rb(99,126,-142,-106,62,100,0x1f2937);
 rb(-40,40,-14,38,215,231,0x1f4d8f);rb(-38,38,58,86,215,237,0x1d1f23);rb(45,75,4,28,215,233,0x1e6b3a);
 // drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
+const frontWheelsG=new T.Group();lean.add(frontWheelsG);
+const castersG=new T.Group();castersG.visible=false;lean.add(castersG);
+for(const x of [-108,108]){const c=new T.Mesh(new T.SphereGeometry(7,10,8),M(0xd9dde3));c.position.copy(P(x,-95,7));castersG.add(c);rb(x-9,x+9,-106,-84,12,42,DARK,castersG)}
 const wheels=[];
 for(const fy of [-85, 85])for(const s of [-1,1]){
-  rb(s>0?90:-124,s>0?124:-90,fy-14,fy+14,19,41,YEL);
-  const w=new T.Group();w.position.copy(P(s*132,fy,30));lean.add(w);
+  const par = fy<0 ? frontWheelsG : lean;
+  rb(s>0?90:-124,s>0?124:-90,fy-14,fy+14,19,41,YEL,par);
+  const w=new T.Group();w.position.copy(P(s*132,fy,30));par.add(w);
   const hub=new T.Mesh(new T.CylinderGeometry(30,30,24,14),M(0xc9ced6));hub.rotation.z=Math.PI/2;w.add(hub);
   for(let i=0;i<9;i++){const r=new T.Mesh(new T.BoxGeometry(25,6,9),M(0x2b2e33));const a=i/9*Math.PI*2;r.position.set(0,Math.cos(a)*30,Math.sin(a)*30);r.rotation.x=a;r.rotation.y=(fy*s>0?0.65:-0.65);w.add(r)}
   wheels.push(w)}
@@ -350,6 +359,19 @@ rb(109,121,34,45,76,330,0xf2c12e,hookG);
 rb(-114,114,30,45,400,415,0xc9ced6,hookG);rb(-15,15,18,45,415,419,0xd7dde4,hookG);rb(-15,15,18,22,419,478,0xd7dde4,hookG);rb(-9.85,9.85,8,44.5,427,468,0x24272c,hookG);
 const hookRoller=cylY(18,12,0,-4,458,0x2b2e33,hookG);
 // planted flags drawn on mountains
+let variant='4w';
+const leftRackG=new T.Group();leftRackG.visible=false;hookG.add(leftRackG);
+rb(-121,-109,34,45,76,330,0xf2c12e,leftRackG);
+const leftPinionG=new T.Group();leftPinionG.visible=false;lean.add(leftPinionG);
+rb(-140,-105,14,54,288,330,0x1f2937,leftPinionG);cylY(14,16,-128,16,330,0xf2c12e,leftPinionG);
+const sg90FlagG=new T.Group();sg90FlagG.visible=false;hInner.add(sg90FlagG);
+rb(19,41,-32,-16,30,52,0x2b5fd9,sg90FlagG);
+document.querySelectorAll('#variantChoices .choice').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#variantChoices .choice').forEach(x=>x.classList.toggle('sel',x===b));
+  variant=b.dataset.v;
+  const is2=variant==='2w';
+  frontWheelsG.visible=!is2;castersG.visible=is2;leftRackG.visible=is2;leftPinionG.visible=is2;sg90FlagG.visible=is2;
+}));
 const plantedFlag=flagG.clone();plantedFlag.visible=false;scene.add(plantedFlag);
 // target ring for flag aim
 const ring=new T.Mesh(new T.RingGeometry(16,22,24),new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85,depthTest:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;ring.renderOrder=3;scene.add(ring);
@@ -520,9 +542,9 @@ function step(dt){
   S.outtake=false;S.gate1=live&&(keys.KeyK||btnHeld.out||(gp&&gp.out)||(mode==='demo'&&G.gate1));
   const trav=live&&(keys.KeyE||btnHeld.trav||(gp&&gp.trav)||(mode==='demo'&&G.trav));
   $('bIn').classList.toggle('on',!!S.intake);$('bOut').classList.toggle('on',!!S.gate1);$('bTrav').classList.toggle('on',!!trav);
-  // 4-wheel Mecanum drive (4x DC TT 1:48 on 2x18650 7.4V ~ 0.66 m/s; Q/C strafe left/right)
-  const strafe=(live&&!S.hang&&!S.auto&&!S.flagAnim)?((keys.KeyC?1:0)-(keys.KeyQ?1:0)):0;
-  const VMAX=640*slow,WMAX=2.8*slow;
+  // Drive: 4W Mecanum (Q/C strafe enabled) vs 2W Dual-Rack (2 rear drive wheels + front casters, faster climb!)
+  const strafe=(variant==='4w'&&live&&!S.hang&&!S.auto&&!S.flagAnim)?((keys.KeyC?1:0)-(keys.KeyQ?1:0)):0;
+  const VMAX=(variant==='2w'?580:640)*slow,WMAX=2.8*slow;
   const tv=(live&&!S.hang&&!S.auto&&!S.flagAnim)?iy*VMAX:0, tw=(live&&!S.hang&&!S.auto&&!S.flagAnim)?ix*WMAX*(1-0.25*Math.abs(iy)):0;
   S.v+=Math.max(-2200*dt,Math.min(2200*dt,tv-S.v));S.w+=Math.max(-10*dt,Math.min(10*dt,tw-S.w));
   S.vs=(S.vs||0)+Math.max(-2200*dt,Math.min(2200*dt,strafe*VMAX*0.85-(S.vs||0)));
