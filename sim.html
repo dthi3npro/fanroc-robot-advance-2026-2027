@@ -83,7 +83,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 <canvas id="c"></canvas>
 
 <div id="top">
-  <div id="score" class="pill"><span>Điểm</span><span class="big" id="sc">0</span><span class="mult" id="mu">×1.00</span></div>
+  <div id="score" class="pill"><span>Bóng vào khu</span><span class="big" id="sc">0</span><span class="mult" id="mu">Xà: chưa</span></div>
   <div class="pill"><div id="timer">3:00</div><span id="phase">Luyện tập</span></div>
   <div class="sp"></div>
   <button class="tbtn" id="camBtn">Camera: Bám theo</button>
@@ -116,8 +116,8 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
 
 <div id="menu">
   <div class="box">
-    <h1>FAnRoC <span>Rừng Xanh</span> Sim</h1>
-    <p>Lái con <b>Robot Advance V2 (Full Luật V4)</b> trên sân Robotics 2026–2027: <b>4 bánh Mecanum (4/4 DC TT vàng)</b> đi ngang/chéo cực nhanh (phím <b>Q/C</b>), 3 roller hút bóng vào tầng 1, cửa rộng 176 mm + dốc cam xả bóng cho Human Player lọc, phễu tầng 2 đổ đủ <b>3 rãnh núi (+5/+10/+15đ)</b>, tay cờ ống U tự nhả <b>(+40đ phủ xanh)</b> và <b>tời bánh cóc MG996R</b> giữ cứng 5 giây khi tắt nguồn + chạy dọc xà sang <b>Khu vực Nước (+0.20×)</b>.</p>
+    <h1>FAnRoC <span>Rừng Xanh</span> Sim (Luyện tập)</h1>
+    <p>Mô phỏng <b>luyện tập lái Robot Advance V3</b> (chọn <b>4 Bánh Mecanum</b> hoặc <b>2 Bánh Dual-Rack</b>): 1 roller mũi ăn/nhả bóng vào kho 40 quả, phễu tầng 2 đổ rãnh núi 1/2/3, cắm cờ và leo Thang Cứu Hỏa. <em>Chế độ luyện tập chỉ tổng hợp số lượng bóng ở từng khu, trạng thái cờ &amp; vị trí leo xà — không tính điểm (xem Luật V4 chính thức tại fanroc.vn).</em></p>
     <div class="lab">Phiên bản Robot Advance V3</div>
     <div class="choices" id="variantChoices">
       <button class="choice sel" data-v="4w"><b>🚗 4 Bánh Mecanum</b><small>Đi ngang 360° (Q/C) · 1 thanh răng phải</small></button>
@@ -134,7 +134,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
       <button class="choice" data-v="learn"><b>Học chơi</b><small>Làm từng nhiệm vụ, có vòng vàng chỉ đường</small></button>
       <button class="choice sel" data-v="match"><b>Trận 3 phút</b><small>10 giây xả bóng, rồi tính giờ như luật</small></button>
       <button class="choice" data-v="free"><b>Luyện tập tự do</b><small>Không giờ, bóng xả ngay, có gợi ý</small></button>
-      <button class="choice" data-v="skills"><b>Thử thách 60 giây</b><small>Ghi nhiều điểm nhất có thể</small></button>
+      <button class="choice" data-v="skills"><b>Thử thách 60 giây</b><small>Luyện tốc độ gom, đổ bóng &amp; leo xà trong 1 phút</small></button>
     </div>
     <button id="go">Bắt đầu</button>
     <details>
@@ -150,13 +150,14 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
       </div>
     </details>
     <details>
-      <summary>Luật tính điểm đang dùng</summary>
+      <summary>Thống kê luyện tập (Không tính điểm)</summary>
       <div class="keys">
-        <span>Bóng cam trong Khu vực Chữa Cháy</span><span>5 điểm</span>
-        <span>Mầm Cây trên rãnh 1 / 2 / 3</span><span>5 / 10 / 15 điểm</span>
-        <span>Cờ trên đỉnh núi</span><span>20 điểm, 40 nếu đủ 3 rãnh có Mầm Cây</span>
-        <span>Bóng sai chỗ</span><span>trừ 3 điểm</span>
-        <span>Leo xà: chạm / Khu Đất / Khu Nước</span><span>+0.05 / +0.10 / +0.20 hệ số</span>
+        <span>Khu vực Chữa Cháy</span><span>Đếm số bóng Cam đúng khu</span>
+        <span>Ngọn Núi Xanh (Rãnh 1 / 2 / 3)</span><span>Đếm số bóng Xanh trên từng rãnh</span>
+        <span>Lá Cờ đỉnh núi</span><span>Báo trạng thái Đã cắm / Đủ 3 rãnh xanh / Chưa cắm</span>
+        <span>Bóng sai khu</span><span>Đếm số bóng đặt nhầm màu</span>
+        <span>Thang Cứu Hỏa</span><span>Báo vị trí: Tiếp xúc / Khu vực Đất / Khu vực Nước</span>
+        <span>Điểm số chính thức</span><span>Không hiển thị trong Sim — đối chiếu Luật V4 tại fanroc.vn</span>
       </div>
     </details>
     <details>
@@ -755,13 +756,13 @@ function hangStep(dt,trav){const B=BARS[alliance];
   S.hangT+=dt;
   // body height follows the hooks: contact at deck z 440 + hook travel; bar top at 662.5
   const liftOf=h=>Math.max(0,216.3-0.996*h);
-  if(S.climbState==='lift'){S.hook=Math.max(12,S.hook-HOOKV*dt);if(S.hook<=12){S.climbState='hang';say(S.autoTrav?'Đã treo ở Khu vực Đất (+0.10). Motor trục vít tự giữ, đang chạy dọc xà sang Khu vực Nước…':'Đã treo (+0.10). Motor trục vít tự khóa, mất điện vẫn không tụt',3.2)}}
+  if(S.climbState==='lift'){S.hook=Math.max(12,S.hook-HOOKV*dt);if(S.hook<=12){S.climbState='hang';say(S.autoTrav?'Đã treo ở Khu vực Đất. Đang chạy dọc xà sang Khu vực Nước…':'Đã treo ổn định ở Khu vực Đất!',3.2)}}
   if(S.climbState==='lower'){S.hook=Math.min(240,S.hook+HOOKV*dt);if(S.hook>=230){S.hang=0;S.climbState='none';S.hookUp=true;say('Robot đã xuống sàn. Lùi ra khỏi xà rồi ray tự thu về',2.6);updatePadLabels()}}
   S.hangLift=liftOf(S.hook);
   // hanging from the hooks in front of the centre of mass: nose tips up about 10 degrees once off the floor
   S.tilt=Math.min(10*D2R,S.hangLift/60*10*D2R);
   const goT=S.autoTrav&&S.climbState==='hang';
-  if(S.climbState==='hang'&&(trav||goT)){S.hangS=Math.min(B.len-120,S.hangS+94*dt);if(goT&&S.hangS>B.div*B.len+60){S.autoTrav=false;say('Đã sang Khu vực Nước: hệ số +0.20',3)}}
+  if(S.climbState==='hang'&&(trav||goT)){S.hangS=Math.min(B.len-120,S.hangS+94*dt);if(goT&&S.hangS>B.div*B.len+60){S.autoTrav=false;say('Đã sang Khu vực Nước trên xà!',3)}}
   const H=[B.a[0]+B.u[0]*S.hangS,B.a[1]+B.u[1]*S.hangS];const f=fwd();S.x=H[0]-5*f[0];S.y=H[1]-5*f[1];
   if(trav||goT){hookRoller.rotation.y+=dt*6;for(const w of idlers)w.rotation.y+=dt*7}
 }
@@ -770,14 +771,23 @@ function climbLevel(){if(S.hang&&S.climbState==='hang'){return S.hangS>BARS[alli
 function computeScore(){let fire=0,bad=0,tr=[0,0,0];
   for(const b of balls){if(b.st==='floor'){const inF=FIRE.some(c=>inRect(b.x,b.y,c,300,300));if(inF){if(b.o)fire++;else bad++}}
     if(b.st==='mount'){if(b.o)bad++;else tr[b.tr]++}}
-  let flag=0;if(S.flag==='planted'){const tf=S.troughFill[S.flagM];const greenOn=ti=>balls.some(b=>b.st==='mount'&&!b.o&&b.m===S.flagM&&b.tr===ti);flag=(greenOn(0)&&greenOn(1)&&greenOn(2))?40:20}
-  const task=fire*5+tr[0]*5+tr[1]*10+tr[2]*15+flag-bad*3;
-  const lv=climbLevel();const inc=lv===2?0.2:lv===1?0.1:lv===0.5?0.05:0;S.mult=1+inc;
-  S.score=Math.max(0,Math.ceil(task*S.mult));S.parts={fire,bad,tr,flag,task,inc};}
+  let flagState='Chưa cắm';
+  if(S.flag==='planted'){const greenOn=ti=>balls.some(b=>b.st==='mount'&&!b.o&&b.m===S.flagM&&b.tr===ti);flagState=(greenOn(0)&&greenOn(1)&&greenOn(2))?`Đã cắm (Núi ${S.flagM+1} · đủ 3 rãnh xanh)`:`Đã cắm (Núi ${S.flagM+1})`}
+  const lv=climbLevel();
+  const climbLabel=lv===2?'Khu vực Nước':lv===1?'Khu vực Đất':lv===0.5?'Tiếp xúc xà':'Chưa leo';
+  S.score=fire+tr[0]+tr[1]+tr[2];S.climbLabel=climbLabel;S.parts={fire,bad,tr,flagState,climbLabel};}
 
 function finish(){S.ended=true;S.phase='done';const p=S.parts;
-  $('endTitle').textContent=mode==='skills'?'Hết 60 giây':'Hết trận';$('endTotal').textContent=S.score+' điểm';
-  const rows=[['Bóng cam trong Khu vực Chữa Cháy',`${p.fire} × 5`],['Mầm Cây rãnh 1 / 2 / 3',`${p.tr[0]} / ${p.tr[1]} / ${p.tr[2]}`],['Cờ',p.flag?p.flag+' điểm':'chưa cắm'],['Bóng sai chỗ',p.bad?`−${p.bad*3}`:'0'],['Điểm nhiệm vụ',p.task],['Hệ số leo xà','×'+S.mult.toFixed(2)]];
+  $('endTitle').textContent=mode==='skills'?'Tổng hợp luyện tập (60s)':'Tổng hợp kết quả luyện tập';
+  $('endTotal').textContent=`${S.score} bóng đúng khu`;
+  const rows=[
+    ['Bóng Cam trong Khu Chữa Cháy',`${p.fire} quả`],
+    ['Bóng Xanh trên Núi (Rãnh 1 / 2 / 3)',`${p.tr[0]} / ${p.tr[1]} / ${p.tr[2]} quả`],
+    ['Bóng đặt sai khu (sai màu)',`${p.bad} quả`],
+    ['Trạng thái Lá Cờ',p.flagState],
+    ['Vị trí Thang Cứu Hỏa',p.climbLabel],
+    ['Lưu ý','Chế độ luyện tập không tính điểm — xem Luật V4 tại fanroc.vn']
+  ];
   const tb=$('endTable');tb.textContent='';for(const [a,b] of rows){const tr=document.createElement('tr');const t1=document.createElement('td');t1.textContent=a;const t2=document.createElement('td');t2.textContent=b;tr.append(t1,t2);tb.append(tr)}
   $('end').style.display='grid'}
 
@@ -894,7 +904,7 @@ function drawBalls(){robot.updateMatrixWorld(true);for(let i=0;i<NB;i++){const b
   else if(b.st==='chute'){tv.copy(chute.localToWorld(P(b.X,-b.u,20)));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
   else inst.setMatrixAt(i,HIDE)}inst.instanceMatrix.needsUpdate=true}
 function hud(){
-  $('sc').textContent=S.score;$('mu').textContent='×'+S.mult.toFixed(2);
+  $('sc').textContent=S.score;$('mu').textContent='Xà: '+(S.climbLabel||'chưa');
   const tm=$('timer'),ph=$('phase');
   if(untimed()){tm.textContent='∞';ph.textContent=mode==='demo'?'Xem demo':mode==='learn'?'Học chơi':'Luyện tập';tm.classList.remove('warm')}
   else if(S.phase==='warm'){tm.textContent=Math.ceil(S.warm)+'s';ph.textContent='Xả bóng, robot đứng yên';tm.classList.add('warm')}
