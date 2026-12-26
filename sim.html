@@ -261,7 +261,7 @@ const hpMain=person(0xe5383b), hpBox=person(0x9aa3af);
 /* ---------- robot model (design frame: X right, Y back, Z up, front -Y) ---------- */
 // hopper corner guides (design x, y): balls roll forward down the hopper floor and the guides steer them into the 50 mm lane to the chute
 const HWALLS=[[-92.5,-50,-73,-108],[92.5,-50,73,-108]]; // tier 2 corner guides
-const LWALLS=[[-92.5,-15,-61,-58.5],[92.5,-15,61,-58.5]]; // tier 1 corner guides
+const LWALLS=[]; // tier 1 full-width open bin (176mm wide outlet!)
 const robot=new T.Group();scene.add(robot);
 const lean=new T.Group();robot.add(lean);lean.rotation.x=-5.01*D2R;lean.position.y=8.3;
 const P=(X,Y,Z)=>new T.Vector3(X,Z,Y); // design -> robot local three
@@ -279,12 +279,17 @@ function sidePlate(x0){const s=new T.Shape();s.moveTo(-145,18.75);s.lineTo(116,1
   lean.add(m);}
 sidePlate(94);sidePlate(-99);
 
-// tier 1: low bin under the electronics shelf; floor slopes to the front gate
-rb(-94,94,-103,30,130,133,0xd7dde4);
-{const g=new T.Group();lean.add(g);g.position.copy(P(0,-10,79.3));g.rotation.x=-Math.atan2(8.75,100);const m=new T.Mesh(new T.BoxGeometry(188,3,100),M(0xecebe6));g.add(m)}
-rb(-94,-62,-63,-60,19,130,0xecebe6);rb(62,94,-63,-60,19,130,0xecebe6);rb(-62,62,-63,-60,19,74,0xecebe6);rb(-62,62,-63,-60,118,130,0xecebe6);
-const gateG=new T.Group();gateG.position.copy(P(0,-70,118));lean.add(gateG);rb(-62,62,-6,-3,-46,0,0x2b5fd9,gateG);rb(-62,62,-6,2,-2,2,0x2b5fd9,gateG);
-rb(64,91,-76,-64,101,124,0x2b5fd9);
+// tier 1: wide low bin under the electronics shelf; floor slopes to wide 176mm front gate + downward discharge ramp for Human Player
+rb(-94,94,-103,38,130,133,0xd7dde4);
+{const g=new T.Group();lean.add(g);g.position.copy(P(0,-12,79.3));g.rotation.x=-Math.atan2(10.5,112);const m=new T.Mesh(new T.BoxGeometry(188,3,112),M(0xecebe6));g.add(m)}
+rb(-94,-88,-63,-60,19,130,0xecebe6);rb(88,94,-63,-60,19,130,0xecebe6);rb(-88,88,-63,-60,19,73,0xecebe6);rb(-88,88,-63,-60,118,130,0xecebe6);
+// Downward front discharge ramp (orange) guiding balls cleanly from Tier 1 (Y=-63, Z=73) down to front nose (Y=-142, Z=22) for Human Player!
+{const rg=new T.Group();lean.add(rg);rg.position.copy(P(0,-102,47.5));rg.rotation.x=-Math.atan2(51,80);
+ const rm=new T.Mesh(new T.BoxGeometry(176,3.5,95),M(0xff7b1c));rg.add(rm);
+ const gl=new T.Mesh(new T.BoxGeometry(3,16,95),M(0xe05a00));gl.position.set(-86.5,8,0);rg.add(gl);
+ const gr=new T.Mesh(new T.BoxGeometry(3,16,95),M(0xe05a00));gr.position.set(86.5,8,0);rg.add(gr);}
+const gateG=new T.Group();gateG.position.copy(P(0,-70,118));lean.add(gateG);rb(-88,88,-6,-3,-46,0,0x2b5fd9,gateG);rb(-88,88,-6,2,-2,2,0x2b5fd9,gateG);
+rb(84,96,-76,-64,101,124,0x2b5fd9);
 // hopper floor (slopes down to the front)
 {const m=rb(-94,94,-112,100,241,244,0xd7dde4);m.rotation.x=0;const g=new T.Group();lean.add(g);g.position.copy(P(0,-6,260.8));lean.remove(m);m.position.set(0,0,0);g.add(m);g.rotation.x=-Math.atan2(30,174)}
 rb(-94,94,40,43,36,83,0xd7dde4);rb(-94,94,30,116,145,148,0xd7dde4);rb(-94,94,100,103,270,340,0xd7dde4);
@@ -580,7 +585,7 @@ function ballPhysics(dt,live){
     // robot body pushes balls; intake grabs balls at the front
     if(!S.hang||S.hangLift<30){const dx=b.x-S.x,dy=b.y-S.y;if(dx*dx+dy*dy<260*260){
       const X=dx*r[0]+dy*r[1],Y=-(dx*f[0]+dy*f[1]);
-      if(S.intake&&live&&Y>80&&Y<152&&Math.abs(X)<80&&b.z<45&&liftFree(152-Y)&&(S.low||[]).length+(S.liftN||0)<9){b.st='lift';b.s=Math.max(0,152-Y);b.X=clamp(X,-60,60);continue}
+      if(S.intake&&live&&Y>80&&Y<152&&Math.abs(X)<84&&b.z<45&&liftFree(152-Y)&&(S.low||[]).length+(S.liftN||0)<15){b.st='lift';b.s=Math.max(0,152-Y);b.X=clamp(X,-72,72);continue}
       if(X>RB.x0-BR&&X<RB.x1+BR&&Y>RB.y0-BR&&Y<RB.y1+BR){
         const pen=[X-(RB.x0-BR),(RB.x1+BR)-X,Y-(RB.y0-BR),(RB.y1+BR)-Y];const k=pen.indexOf(Math.min(...pen));
         let nX=X,nY=Y;if(k===0)nX=RB.x0-BR;if(k===1)nX=RB.x1+BR;if(k===2)nY=RB.y0-BR;if(k===3)nY=RB.y1+BR;
@@ -608,7 +613,7 @@ const HOPA=1790; // mm/s2: g * sin(9.8 deg floor + 5 deg lean) * 5/7 for a rolli
 function segPush(b,x0,y0,x1,y1,rad){const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;let t=((b.X-x0)*dx+(b.Y-y0)*dy)/L2;t=clamp(t,0,1);const px=x0+dx*t,py=y0+dy*t;let nx=b.X-px,ny=b.Y-py;const d=Math.hypot(nx,ny);
   if(d<rad&&d>1e-6){nx/=d;ny/=d;b.X=px+nx*rad;b.Y=py+ny*rad;const vn=b.vX*nx+b.vY*ny;if(vn<0){b.vX-=1.3*vn*nx;b.vY-=1.3*vn*ny}}}
 function gateOpen(){return S.chuteAng<-15}
-const lowZ=Y=>83-(40-Y)*0.0875+20;
+const lowZ=Y=>Y<-63 ? Math.max(20, 74+(Y+63)*0.64)+20 : 84-(40-Y)*0.095+20;
 // one sloped bin (tier 1 or tier 2): 2D rolling toward the front, walls, corner guides, ball-ball contact, an outlet that opens
 function binStep(list,dt,o){const n=3,h=dt/n;
   for(let it=0;it<n;it++){
@@ -631,10 +636,10 @@ function robotBalls(dt,live){
       if(b.s>=LEND-0.5){const cand=[];for(let x=-70;x<=70;x+=10)cand.push(x);cand.sort((p,q)=>Math.abs(p-b.X)-Math.abs(q-b.X));
         for(const x of cand){let free=true;for(const o of balls)if(o.st==='low'&&Math.hypot(o.X-x,o.Y-22)<41){free=false;break}
           if(free){b.st='low';b.X=x;b.Y=22;b.vX=0;b.vY=-200;break}}}}}
-  // tier 1: floor 5 deg down to the front (10 deg with the lean); the gate swings up and balls roll out onto the floor in front of the robot
+  // tier 1: wide 176mm bin (holds up to 15 balls) + downward front discharge ramp to Human Player
   const low=[];for(let i=0;i<NB;i++)if(balls[i].st==='low')low.push(i);
-  binStep(low,dt,{st:'low',acc:1217,walls:LWALLS,back:20,front:-40,lane:[-42,42],open:S.gateAng>70,exitY:-62,shake:0,
-    exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-64,lowZ(-60)));const f=fwd();b.x=p.x;b.y=-p.z;b.z=p.y;b.vx=f[0]*(-b.vY)*0.9;b.vy=f[1]*(-b.vY)*0.9;b.vz=0;b.st='air';b.fr=false}});
+  binStep(low,dt,{st:'low',acc:1380,walls:LWALLS,back:34,front:-52,lane:[-78,78],open:S.gateAng>65,exitY:-134,shake:0,
+    exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-138,lowZ(-138)));const f=fwd();const sp=Math.max(320,-b.vY*0.85);b.x=p.x;b.y=-p.z;b.z=Math.max(BR,p.y);b.vx=f[0]*sp;b.vy=f[1]*sp;b.vz=-40;b.st='air';b.fr=false}});
   // tier 2: the human player's balls roll to the chute, which pours them onto a trough
   const hop=[];for(let i=0;i<NB;i++)if(balls[i].st==='hop')hop.push(i);
   const open=gateOpen(), shake=(open?1800:0)+Math.min(2200,Math.abs(S.v)*5+Math.abs(S.w)*400);
