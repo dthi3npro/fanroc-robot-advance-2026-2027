@@ -98,6 +98,21 @@ button:hover,.btn:hover{background:var(--acc-hover)}
 table{border-collapse:collapse;width:100%;margin-top:10px}
 td,th{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
 footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.warn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.warn-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:14px}
+.warn-card b{display:block;font-size:15.5px;margin-bottom:4px}
+.tb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:16px}
+.tb-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.blk-stack{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-family:Inter,sans-serif;font-size:13.5px;font-weight:600}
+.blk{padding:8px 13px;border-radius:8px;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.blk.hat{background:#eab308;color:#1c1917;border-radius:16px 16px 6px 6px}
+.blk.ctl{background:#f59e0b;color:#1c1917}
+.blk.mot{background:#2563eb}
+.blk.srv{background:#9333ea}
+.blk.ps2{background:#0d9488}
+.blk.ind{margin-left:18px}
+.pill-val{display:inline-block;background:rgba(255,255,255,.92);color:#111827;padding:1px 7px;border-radius:999px;font-size:12px;margin:0 2px}
+.ref-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media(max-width:640px){table{font-size:13px}}
 </style>
 </head>
@@ -130,6 +145,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <a href="#huongdan">Sách lắp ráp LEGO</a>
   <a href="#video">Video lắp ráp</a>
   <a href="#formex">Formex &amp; Sơ đồ dây</a>
+  <a href="#code">Code kéo thả ThingBlock</a>
   <a href="#san">Sân 3D</a>
   <a href="#file">Tải CAD &amp; Source</a>
 </div></nav>
@@ -268,12 +284,60 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
   <div class="sheet-card" style="margin-top:18px">
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
       <div>
-        <h3>3. Sơ đồ đấu dây Robot Advance (ThingBot + 4 Motor + 5 Servo + PS2 + Pin)</h3>
-        <p class="note" style="margin:4px 0 0">Kiểm tra sơ đồ chân GPIO thực tế trên OpenBlock Desktop trước khi nạp code.</p>
+        <h3>3. Sơ đồ đi dây chuẩn Mạch ThingBot Mèo (4 Motor + 5 Servo + PS2 + 2×18650)</h3>
+        <p class="note" style="margin:4px 0 0">ThingBotShield nhận tối đa <strong>9V</strong> → dùng <strong>2 pin 18650 nối tiếp (7,4V, xả ≥ 15A)</strong> + motor trục vít <strong>JGY-370 bản 6V (30–40 RPM)</strong> cắm thẳng cổng M4 (kéo dư 2,5× lực, không cần hạ áp!).</p>
       </div>
-      <a class="btn ghost" href="so-do-day-robot-advance.svg" download>Tải sơ đồ dây (.svg)</a>
+      <a class="btn ghost" href="so-do-day-robot-advance.svg?v=2" download="so-do-day-robot-advance.svg">Tải sơ đồ dây (.svg)</a>
     </div>
-    <div class="sheet-preview"><img src="so-do-day-robot-advance.svg" alt="Sơ đồ dây robot advance"></div>
+    <div class="sheet-preview"><img src="so-do-day-robot-advance.svg?v=2" alt="Sơ đồ dây robot advance ThingBot Mèo"></div>
+    <div class="ref-links">
+      <a class="btn ghost" href="https://thingedges.com/products/mach-thingbot-meo" target="_blank" rel="noopener">Tài liệu Mạch ThingBot Mèo ↗</a>
+      <a class="btn ghost" href="https://www.youtube.com/watch?v=N72W9EYd26I" target="_blank" rel="noopener">▶ Video lắp Kit ThingBot (YouTube) ↗</a>
+      <a class="btn ghost" href="https://robot.edu.vn/khoa-hoc/thingedu/thingblock" target="_blank" rel="noopener">Mở khóa học ThingBlock kéo thả ↗</a>
+    </div>
+  </div>
+
+  <h3 style="margin-top:28px">4 điểm gia cố leo xà bắt buộc (từ kết quả kiểm thử vật lý ~2,5 kg)</h3>
+  <div class="warn-grid">
+    <div class="warn-card"><b>1. Nẹp nhôm/mica 2 mm kẹp trong vách Formex</b>Không bắt ốc ray trượt trực tiếp vào Formex 5 mm trần (dễ xé khi lắc 15,8°). Kẹp thêm thanh nhôm L / mica 2 mm mặt trong hàng ốc ray trượt.</div>
+    <div class="warn-card"><b>2. Thanh ngang (crossbar) bằng nhôm hộp</b>Vì chỉ kéo thanh răng bên phải, thanh ngang nối 2 ray bắt buộc làm bằng nhôm hộp/vuông cứng (không in nhựa) để ray trái không bị kẹt bi.</div>
+    <div class="warn-card"><b>3. Motor JGY-370 bản 6V (30–40 RPM) + Pin xả ≥15A</b>Dùng 2 pin 18650 (7,4V) vừa an toàn cho ThingBotShield (max 9V) vừa kéo dư 2,5× tải; răng PETG M1.5 in đặc ≥ 60%, 4–5 tường.</div>
+    <div class="warn-card"><b>4. Lẫy dây thun 1 chiều ở miệng móc</b>Thêm chốt gài dây thun mềm ngay miệng 2 móc PETG để xà trượt vào được nhưng không nảy ngược ra khi chạy dọc xà. Luôn xả hết bóng tầng 1 trước khi leo.</div>
+  </div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+  <h2>Code kéo thả ThingBlock cho Robot Advance (Mạch ThingBot Mèo)</h2>
+  <p>Mở <strong>ThingBlock</strong> (ThingEdu / Robot.Edu.VN), chọn mạch <strong>ThingBot (ESP32-C3)</strong> rồi kéo thả theo đúng sơ đồ khối bên dưới — khớp 100% với 4 cổng Motor (<code>M1–M4</code>) và 5 cổng Servo (<code>S1–S5</code>) trên sơ đồ dây.</p>
+
+  <div class="tb-grid">
+    <div class="tb-card">
+      <h3>Khối 1 — Lái xe (M1, M2), Hút bóng (M3) &amp; Xả tầng 1 (S1)</h3>
+      <div class="blk-stack">
+        <div class="blk hat">🚩 Khi khởi động ThingBot Mèo</div>
+        <div class="blk ps2">🎮 Khởi tạo tay cầm PS2 (header 6 chân)</div>
+        <div class="blk srv">⚙️ Đặt <span class="pill-val">S1 (Cửa T1)</span> = <span class="pill-val">0°</span> &nbsp;|&nbsp; <span class="pill-val">S2 (Máng T2)</span> = <span class="pill-val">120°</span> &nbsp;|&nbsp; <span class="pill-val">S5 (Chạy xà)</span> = <span class="pill-val">90°</span></div>
+        <div class="blk ctl">🔁 Lặp mãi mãi</div>
+        <div class="blk ps2 ind">🎮 Đọc tín hiệu tay cầm PS2</div>
+        <div class="blk mot ind">⚡ Lái xe: <span class="pill-val">M1 (Trái) = (Y + R) × k</span> &nbsp;|&nbsp; <span class="pill-val">M2 (Phải) = (Y − R) × k</span> (L2: k=0.45)</div>
+        <div class="blk ctl ind">Nếu giữ <span class="pill-val">R1</span> → <span class="pill-val">M3 (Roller hút) = 100%</span>, ngược lại <span class="pill-val">0%</span></div>
+        <div class="blk ctl ind">Nếu giữ <span class="pill-val">R2</span> → <span class="pill-val">S1 (Cửa xả T1) = 95°</span>, ngược lại <span class="pill-val">0°</span></div>
+      </div>
+    </div>
+
+    <div class="tb-card">
+      <h3>Khối 2 — Máng đổ T2 (S2), Cắm cờ (S3, S4) &amp; Leo xà (M4, S5)</h3>
+      <div class="blk-stack">
+        <div class="blk ctl">Khi nhấn nút <span class="pill-val">△ Tam giác</span> (Đổi góc máng tầng 2)</div>
+        <div class="blk srv ind">⚙️ Chuyển vòng <span class="pill-val">S2</span>: Gập <span class="pill-val">120°</span> → Rãnh 3 <span class="pill-val">60°</span> → Rãnh 2 <span class="pill-val">45°</span></div>
+        <div class="blk ctl">Khi nhấn <span class="pill-val">○ Tròn</span> / <span class="pill-val">□ Vuông</span> (Tay cắm cờ)</div>
+        <div class="blk srv ind">⚙️ <span class="pill-val">○</span> Hạ tay cờ <span class="pill-val">S3 = 15°</span> &nbsp;|&nbsp; <span class="pill-val">□</span> Mở chốt <span class="pill-val">S4 = 90°</span> → chờ 0.3s → Dựng <span class="pill-val">S3 = 110°</span></div>
+        <div class="blk ctl">Nếu giữ <span class="pill-val">D-Pad LÊN</span> → <span class="pill-val">M4 (JGY-370) = +100%</span> (Nâng móc lên xà)</div>
+        <div class="blk ctl">Nếu giữ <span class="pill-val">D-Pad XUỐNG</span> → <span class="pill-val">M4 (JGY-370) = −100%</span> (Rút ray treo robot)</div>
+        <div class="blk ctl">Ngược lại → <span class="pill-val">M4 = 0%</span> (Trục vít tự khóa cứng!)</div>
+        <div class="blk srv">⚙️ Chạy dọc xà: Giữ <span class="pill-val">L1</span> → <span class="pill-val">S5 = 180°</span> | <span class="pill-val">SELECT</span> → <span class="pill-val">0°</span> | Thả → <span class="pill-val">90°</span></div>
+      </div>
+    </div>
   </div>
 </div></section>
 
