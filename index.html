@@ -127,7 +127,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <button type="button" class="theme-btn" id="themeBtn">🌗 Giao diện</button>
   </div>
   <div class="figs">
-    <div><b>292×272×489</b><span>lọt khung V4 ≤ 300×300×850 mm</span></div>
+    <div><b>292×281×694</b><span>trụ leo cố định ≤ 300×300×850 mm</span></div>
     <div><b>4 TT + 5 Servo</b><span>100% chuẩn Luật V4, cắm thẳng ThingBot</span></div>
     <div><b>+40đ &amp; ×1.20</b><span>đổ đủ 3 rãnh núi + leo xà Vùng Nước</span></div>
     <div><b>Open Source</b><span>MIT License — tải full web &amp; CAD</span></div>
@@ -154,9 +154,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     </div>
     <div>
       <ul class="facts">
-        <li><span class="acc">Kích thước xuất phát (Luật V4):</span> <b>291,8 × 272,1 × 488,6 mm</b> (không tính cờ), lọt gọn khung <b>300 × 300 × 850 mm</b>. Mở rộng tối đa vẫn ≤ 850 mm cao &amp; ≤ 500 mm ngang.</li>
-        <li><span class="acc">Giữ 5 giây sau 0:00:</span> Tời dây đai <b>MG996R 360° (9,4 kg·cm)</b> đi kèm <b>bánh cóc cơ học (ratchet)</b> tự khóa khi mất điện — không dùng lò xo phóng, hợp lệ 100%.</li>
-        <li><span class="acc">Tương tác 3D:</span> Kéo thanh <b>Nâng móc</b> (thấy tời + bánh cóc quay và dây S5 chạy theo), bật <b>Khung luật 300×300×850</b>, <b>X-Ray</b> hoặc <b>Dây điện 3D</b>.</li>
+        <li><span class="acc">Kích thước xuất phát (Luật V4):</span> <b>291,8 × 281,0 × 693,6 mm</b>, lọt gọn khung <b>300 × 300 × 850 mm</b> (trụ leo cố định cao sẵn qua xà 650 mm — bỏ 2 ray bi nặng, nhẹ hơn 450 g!).</li>
+        <li><span class="acc">Tời 1 chiều + Bánh cóc 5s:</span> Chỉ cần 1 sợi dây đai cuộn 1 chiều kéo thân robot lên khỏi sàn 120 mm; bánh cóc cơ học khóa cứng 100% qua 5 giây tắt nguồn (hết trận gạt tay chốt đỏ hạ xuống).</li>
+        <li><span class="acc">Tương tác 3D:</span> Kéo <b>Kéo tời leo xà</b> để xem robot tự nhấc lên 120 mm, bấm <b>Thử cắm cờ</b> để xem tay bình hành hạ thẳng đứng càng chữ U kẹp cán cờ, hoặc bật <b>Khung luật 300×300×850</b>.</li>
       </ul>
     </div>
   </div>
@@ -174,7 +174,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <div class="part-badge" hidden></div>
     </div>
     <div class="vbar">
-      <label class="sl">Nâng móc <input type="range" id="climb" min="0" max="240" value="0" step="2"></label>
+      <label class="sl">Kéo tời leo xà <input type="range" id="climb" min="0" max="120" value="0" step="2"></label>
+      <button type="button" data-act="flagdemo">Thử cắm cờ</button>
       <button type="button" data-act="spin">Bật roller</button>
       <button type="button" data-act="gate">Mở cửa tầng 1</button>
       <button type="button" class="ghost" data-act="legal">Khung luật 300×300×850</button>
@@ -196,7 +197,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
         <li><b>Hút bóng (S1):</b> Servo <b>MG996R 360°</b> bên trái kéo trục giữa; bên phải 2 curoa tròn 2,5 mm trên puli 22 mm tỉ số 1:1 kéo 3 roller quay đồng tốc.</li>
         <li><b>Xả tầng 1 &amp; Máng tầng 2 (S2):</b> 1 servo <b>MG996R 180°</b> dùng thanh liên động có rãnh trượt: <code>90°</code> đóng kín, <code>90°→165°</code> đổ máng tầng 2 vào Rãnh 3 (+15đ) / Rãnh 2 (+10đ) / Rãnh 1 (+5đ), <code>90°→20°</code> bật cửa xả tầng 1 rộng 176 mm trượt dốc cam cho Human Player.</li>
         <li><b>Cắm cờ (S3):</b> Servo <b>MG996R 180°</b> kéo tay đòn bình hành giữ cờ thẳng đứng; đầu tay là <b>càng chữ U kẹp trên cán cờ Ø8 mm</b> (dưới vòng gờ chặn, có 2 miếng mút EVA mỏng chống văng khi phanh) — chừa trống 100% đế Ø36–40 mm để ấn lọt đáy lỗ Ø45 đỉnh núi, lùi xe 6 cm tự trượt ra cực mượt!</li>
-        <li><b>Leo xà tự khóa (S4):</b> Servo <b>MG996R 360°</b> (9,4 kg·cm) kéo tời dây đai continuous nâng 2 ray trượt 240 mm + <b>bánh cóc cơ học (ratchet)</b> giữ cứng robot 5 giây sau tắt nguồn.</li>
+        <li><b>Leo xà tự khóa (S4):</b> 2 trụ nhôm cố định cao sẵn 650 mm (bỏ 2 ray trượt bi nặng nề, nhẹ hơn ~450 g!) + servo <b>MG996R 360°</b> (9,4 kg·cm) kéo tời 1 chiều nhấc robot lên 120 mm + <b>bánh cóc cơ học</b> khóa cứng 5 giây sau tắt nguồn.</li>
         <li><b>Chạy dọc xà sang Vùng Nước (S5):</b> Servo <b>MG996R 360°</b> gắn bánh cao su ở đỉnh móc chạy dọc thanh xà từ <b>Khu vực Đất (+0.10)</b> vượt vạch băng keo sang <b>Khu vực Nước (+0.20)</b>.</li>
       </ul>
     </div>

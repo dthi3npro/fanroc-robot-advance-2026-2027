@@ -1,14 +1,14 @@
 // Upgraded interactive 3D viewer for Robot Advance V2 FAnRoC 2026–2027 (Full Luật V4 · Open-Source MIT)
 (() => {
-  const CAR = ['slide_in_r', 'slide_in_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
-  const MID = ['slide_mid_r', 'slide_mid_l'];
+  const CAR = ['mast_sleeve_l', 'mast_sleeve_r', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'idler_r', 'idler_l', 'crossbar', 'drive_bracket', 'hook_servo', 'trolley'];
+  const MID = [];
   const ROLL = [0, 1, 2].map(k => [k ? 'roller' + k : 'roller', 'bands' + k, 'axle' + k, 'pulley' + k]);
-  const AXIS = [0, -0.087347, 0.996178];
+  const AXIS = [0, 0, 1];
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'lift_guide', 'lift_hood', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
-  const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'wheel_fl', 'wheel_bl']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'roller', 'roller1', 'roller2', 'pulley0', 'pulley1', 'pulley2', 'scoop', 'intake_bracket', 'tier1_gate', 'tier1_ramp', 'tier1_link_rod', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'mast_sleeve_l', 'mast_sleeve_r', 'winch_spool', 'ratchet_gear', 'ratchet_pawl', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket']);
+  const XRAY_HIDE = new Set(['side_l', 'mast_l', 'mast_sleeve_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {
     if (FORMEX5.has(n)) return 'formex5';
@@ -174,8 +174,25 @@
       gateP.add(parts.tier1_gate);
     }
 
-    // 3D Routed Wiring Harness hugging exact inner walls (X=±92) & ceiling shelf (Z=143)
-    // Dynamic S5 cable follows hook_servo live when #climb slider moves 0..240 mm!
+    // 4-bar parallel flag arm animation (keeps flag 100% vertical while dipping!)
+    let flagAnimOn = false, flagA = 0;
+    const linkLoP = new THREE.Group(), linkHiP = new THREE.Group(), flagHeadP = new THREE.Group();
+    const PIV_LO = [-117.5, -124.5, 168.0], PIV_HI = [-107.0, -124.5, 208.0], ARM_L = 220.0;
+    if (isAdv && parts.link_lo && parts.link_hi && parts.holder) {
+      linkLoP.position.set(...PIV_LO); root.add(linkLoP);
+      root.remove(parts.link_lo); parts.link_lo.position.set(-PIV_LO[0], -PIV_LO[1], -PIV_LO[2]); linkLoP.add(parts.link_lo);
+      linkHiP.position.set(...PIV_HI); root.add(linkHiP);
+      root.remove(parts.link_hi); parts.link_hi.position.set(-PIV_HI[0], -PIV_HI[1], -PIV_HI[2]); linkHiP.add(parts.link_hi);
+      root.add(flagHeadP);
+      for (const fn of ['holder', 'flag_eva_pads', 'flag']) {
+        if (!parts[fn]) continue;
+        root.remove(parts[fn]);
+        flagHeadP.add(parts[fn]);
+      }
+    }
+
+    // 3D Routed Wiring Harness hugging exact inner walls (X=±92) & fixed aluminum mast (Z=650)
+    // Dynamic S5 cable follows hook_servo live when #climb winch pulls robot UP 0..120 mm!
     let wireGroup = null;
     let s5WireMesh = null;
     const wireMat = col => new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 });
@@ -185,17 +202,17 @@
     );
     const updateS5Wire = (climbS = 0) => {
       if (!s5WireMesh) return;
-      const hy = -15.6 + AXIS[1] * climbS;
-      const hz = 438.0 + AXIS[2] * climbS;
-      // Neatly routed up inside right wall (X=92) -> across crossbar -> into hook_servo!
+      const dz = -climbS;
+      const hz = 643.0 + dz;
+      // Routed up fixed right aluminum mast (X=96) -> across crossbar -> into hook_servo!
       const pts = [
         [ 38, -20, 146],
         [ 92, -16, 146],
-        [ 92,  -8, 250 + climbS * 0.35],
-        [ 92,  -4 + AXIS[1] * climbS * 0.7, 360 + AXIS[2] * climbS * 0.7],
-        [ 86,   0 + AXIS[1] * climbS, 418 + AXIS[2] * climbS],
-        [ 32,  -6 + AXIS[1] * climbS, 424 + AXIS[2] * climbS],
-        [  0,  hy, hz],
+        [ 96,   2, 340],
+        [ 96,   2, 520 + dz * 0.5],
+        [ 86,   0, 622 + dz],
+        [ 32,  -6, 628 + dz],
+        [  0, -15, hz],
       ];
       s5WireMesh.geometry.dispose();
       s5WireMesh.geometry = buildTube(pts, 1.5);
@@ -299,8 +316,19 @@
       if (gateP) {
         const tg = gateOn ? (-95 * Math.PI / 180) : 0;
         if (Math.abs(tg - gateA) > 1e-3) {
-          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.8); // smooth SG90
+          gateA += Math.sign(tg - gateA) * Math.min(Math.abs(tg - gateA), dt * 2.8);
           gateP.rotation.x = gateA;
+          need = true;
+        }
+      }
+      if (isAdv && parts.link_lo) {
+        const tf = flagAnimOn ? (76 * Math.PI / 180) : 0;
+        if (Math.abs(tf - flagA) > 1e-3) {
+          flagA += Math.sign(tf - flagA) * Math.min(Math.abs(tf - flagA), dt * 1.8);
+          linkLoP.rotation.x = flagA;
+          linkHiP.rotation.x = flagA;
+          // Pure circular translation keeps flag 100% vertical!
+          flagHeadP.position.set(0, -ARM_L * Math.sin(flagA), ARM_L * (Math.cos(flagA) - 1));
           need = true;
         }
       }
@@ -314,13 +342,13 @@
     const climb = el.querySelector('#climb');
     if (climb) {
       climb.addEventListener('input', () => {
-        const s = +climb.value;
-        for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
-        for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
-        if (winchPiv) winchPiv.rotation.x = (s / 75.4) * Math.PI * 2;
+        const s = +climb.value; // 0..120 mm: 1-way belt winds onto ratchet winch, pulling chassis UP off floor!
+        root.position.y = s; // in Three.js world Y = CAD Z (robot lifts UP off floor!)
+        for (const n of CAR) parts[n]?.position.set(0, 0, -s); // hooks stay locked on the 650mm bar!
+        if (winchPiv) winchPiv.rotation.x = -(s / 75.4) * Math.PI * 2;
         if (beltMesh) {
-          const baseH = 88.0;
-          beltMesh.scale.z = (baseH + s) / baseH;
+          const baseH = 292.0;
+          beltMesh.scale.z = Math.max(0.2, (baseH - s) / baseH);
           beltMesh.position.z = 330.0 * (1 - beltMesh.scale.z);
         }
         updateS5Wire(s);
@@ -348,6 +376,11 @@
         gateOn = !gateOn;
         b.textContent = gateOn ? 'Đóng cửa tầng 1' : 'Mở cửa tầng 1';
         b.classList.toggle('active', gateOn);
+      }
+      if (a === 'flagdemo') {
+        flagAnimOn = !flagAnimOn;
+        b.textContent = flagAnimOn ? 'Dựng tay cờ' : 'Thử cắm cờ';
+        b.classList.toggle('active', flagAnimOn);
       }
       if (a === 'xray') {
         xrayOn = !xrayOn;
