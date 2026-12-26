@@ -132,6 +132,10 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     <div><b>+40đ &amp; ×1.20</b><span>đổ đủ 3 rãnh núi + leo xà Vùng Nước</span></div>
     <div><b>292×276×489</b><span>gọn thấp, vươn ray 240 mm ≤ 850 mm</span></div>
   </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px">
+    <a href="#robot" id="topVar4W" style="text-decoration:none;font:700 14px Inter,sans-serif;padding:9px 16px;border-radius:999px;background:#fff;color:#1b4f24;cursor:pointer">🚗 Bản 1: 4 Bánh Mecanum (360°)</a>
+    <a href="#robot" id="topVar2W" style="text-decoration:none;font:700 14px Inter,sans-serif;padding:9px 16px;border-radius:999px;background:#ff6a2b;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22)">⚙️ Bấm thử Bản 2: 2 Bánh — 2 Thanh Răng 20 kg + SG90 Kẹp Cờ →</a>
+  </div>
 </div></header>
 
 <nav aria-label="Các phần"><div class="scroll">
@@ -235,9 +239,9 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
       <h2>Chơi thử trận đấu 3D (FAnRoC Sim)</h2>
       <p>Lái thử robot Advance trên sân 3D có vật lý bóng thật, chế độ <strong>Xem demo</strong> và <strong>Học chơi 7 bước</strong> (hút tầng 1, xả cho Human, nạp tầng 2 đổ rãnh núi, cắm cờ và leo xà).</p>
     </div>
-    <a class="btn ghost" href="sim.html?v=8" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
+    <a class="btn ghost" href="sim.html?v=9" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
   </div>
-  <iframe class="frame sim" src="sim.html?v=8" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
+  <iframe class="frame sim" src="sim.html?v=9" title="Trò chơi mô phỏng FAnRoC" loading="lazy"></iframe>
 </div></section>
 
 <section class="band alt" id="huongdan"><div class="wrap">
@@ -419,7 +423,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="viewer.js"></script>
+<script src="viewer.js?v=11"></script>
 <script>
 (() => {
   const root = document.documentElement;
@@ -432,10 +436,15 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     localStorage.setItem('fanroc-adv-theme', next);
   });
   const b4 = document.getElementById('btnVar4W'), b2 = document.getElementById('btnVar2W'), vn = document.getElementById('varNote');
+  const t4 = document.getElementById('topVar4W'), t2 = document.getElementById('topVar2W');
   if (b4 && b2) {
     const setVar = (is2w) => {
       b4.className = is2w ? 'btn ghost' : 'btn'; b4.style.background = is2w ? '' : 'var(--field)';
       b2.className = is2w ? 'btn' : 'btn ghost'; b2.style.background = is2w ? 'var(--field)' : '';
+      if (t4 && t2) {
+        t4.style.background = is2w ? 'rgba(255,255,255,.18)' : '#fff'; t4.style.color = is2w ? '#fff' : '#1b4f24';
+        t2.style.background = is2w ? '#fff' : '#ff6a2b'; t2.style.color = is2w ? '#1b4f24' : '#fff';
+      }
       if (vn) vn.textContent = is2w
         ? 'Đang xem: 2 Bánh (2 TT lái + TT roller + TT chạy xà · SG90 kẹp cờ riêng + 2 MG996R kéo 2 thanh răng 20 kg!)'
         : 'Đang xem: 4 Bánh Mecanum (4 TT bánh đi ngang 360° + 5 Servo)';
@@ -443,6 +452,8 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
     };
     b4.addEventListener('click', () => setVar(false));
     b2.addEventListener('click', () => setVar(true));
+    if (t4) t4.addEventListener('click', () => setVar(false));
+    if (t2) t2.addEventListener('click', () => setVar(true));
   }
 })();
 </script>
