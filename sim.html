@@ -316,14 +316,20 @@ for(const s of [-1,1]){rb(s>0?99:-117.8,s>0?117.8:-99,48.75,71.25,5.5,72.5,YEL);
 // chute (upper gate)
 const chute=new T.Group();chute.position.copy(P(0,-128,234));lean.add(chute);
 rb(-70,70,-150,0,-3,0,0x3a7d44,chute);rb(-69,-66,-150,-50,0,25,0x2f6b39,chute);rb(66,69,-150,-50,0,25,0x2f6b39,chute);
-// flag arm (parallelogram) + holder + flag
-const linkLo=new T.Group();linkLo.position.copy(P(-122.5,-110,170));lean.add(linkLo);rb(-2.5,2.5,-220,0,-7,7,0xe04b2c,linkLo);
-const linkHi=new T.Group();linkHi.position.copy(P(-112.5,-106.5,209.85));lean.add(linkHi);rb(-2.5,2.5,-220,0,-7,7,0xe04b2c,linkHi);
+// realistic flag dropper: parallelogram arm + open-front cylindrical U-sleeve cup + SG90 bottom drop-latch
+const linkLo=new T.Group();linkLo.position.copy(P(-122.5,-110,170));lean.add(linkLo);rb(-3,3,-220,0,-7,7,0xe04b2c,linkLo);
+const linkHi=new T.Group();linkHi.position.copy(P(-112.5,-106.5,209.85));lean.add(linkHi);rb(-3,3,-220,0,-7,7,0xe04b2c,linkHi);
 const holder=new T.Group();lean.add(holder);
 const hInner=new T.Group();holder.add(hInner);hInner.rotation.x=5*D2R;
-// holder parts relative to pin_lo (design origin at pin: x -120, y -330, z 170)
-rb(-120+120-2.5,-115+120-2.5,-7,7,-7,47,0xe04b2c,hInner);
-rb(0,60,-45,-15,11,16,0xe04b2c,hInner);
+// vertical clevis + bridge to U-sleeve cup centered at (30, -25)
+rb(-4,4,-8,8,-8,48,0xe04b2c,hInner);
+rb(2,11,-8,8,8,30,0xe04b2c,hInner);
+// open-front cylindrical U-sleeve (wraps 250 deg around Ø36mm flag base, open slot at front -Y)
+{const cup=new T.Mesh(new T.CylinderGeometry(23,23,48,18,1,true,-Math.PI*0.35,Math.PI*1.4),new T.MeshLambertMaterial({color:0xe04b2c,side:T.DoubleSide}));cup.position.copy(P(30,-25,-28));hInner.add(cup);}
+// SG90 servo mounted on back of U-sleeve + swinging bottom drop-latch!
+rb(18,42,-4,8,-48,-24,0x2b5fd9,hInner);
+const latchG=new T.Group();latchG.position.copy(P(30,-2,-52));hInner.add(latchG);
+rb(-7,7,-42,2,-4,1,0xf59e0b,latchG); // bottom paddle under flag base; swings out 90 deg to drop flag!
 const flagG=new T.Group();hInner.add(flagG);flagG.position.copy(P(30,-25,16));
 {const base=new T.Mesh(new T.CylinderGeometry(18,18,45,14),M(0xd82027));base.position.y=-70+22.5+0;flagG.add(base);
  const pole=new T.Mesh(new T.CylinderGeometry(4,4,140,8),M(0xd82027));pole.position.y=-25+70;flagG.add(pole);
@@ -822,6 +828,7 @@ function syncRobot(){
   const a=S.arm*D2R;
   linkLo.rotation.x=a;linkHi.rotation.x=a;
   const tip=P(-120,-110-220*Math.cos(a),170+220*Math.sin(a));holder.position.copy(tip);
+  latchG.rotation.y=(S.flagAnim===2||S.flagAnim===3)?(95*D2R):0;
   flagG.visible=S.flag==='robot';
   hookG.position.y=S.hook;midG.position.y=S.hook/2;pinionM.rotation.y=-S.hook/9;drawHumans();
   // flag aim ring: shown while near a mountain with the flag on board
