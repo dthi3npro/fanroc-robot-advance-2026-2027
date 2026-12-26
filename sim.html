@@ -279,17 +279,16 @@ function sidePlate(x0){const s=new T.Shape();s.moveTo(-145,18.75);s.lineTo(116,1
   lean.add(m);}
 sidePlate(94);sidePlate(-99);
 
-// tier 1: wide low bin under the electronics shelf; floor slopes to wide 176mm front gate + downward discharge ramp for Human Player
-rb(-94,94,-103,38,130,133,0xd7dde4);
-{const g=new T.Group();lean.add(g);g.position.copy(P(0,-12,79.3));g.rotation.x=-Math.atan2(10.5,112);const m=new T.Mesh(new T.BoxGeometry(188,3,112),M(0xecebe6));g.add(m)}
-rb(-94,-88,-63,-60,19,130,0xecebe6);rb(88,94,-63,-60,19,130,0xecebe6);rb(-88,88,-63,-60,19,73,0xecebe6);rb(-88,88,-63,-60,118,130,0xecebe6);
-// Downward front discharge ramp (orange) guiding balls cleanly from Tier 1 (Y=-63, Z=73) down to front nose (Y=-142, Z=22) for Human Player!
-{const rg=new T.Group();lean.add(rg);rg.position.copy(P(0,-102,47.5));rg.rotation.x=-Math.atan2(51,80);
- const rm=new T.Mesh(new T.BoxGeometry(176,3.5,95),M(0xff7b1c));rg.add(rm);
- const gl=new T.Mesh(new T.BoxGeometry(3,16,95),M(0xe05a00));gl.position.set(-86.5,8,0);rg.add(gl);
- const gr=new T.Mesh(new T.BoxGeometry(3,16,95),M(0xe05a00));gr.position.set(86.5,8,0);rg.add(gr);}
-const gateG=new T.Group();gateG.position.copy(P(0,-70,118));lean.add(gateG);rb(-88,88,-6,-3,-46,0,0x2b5fd9,gateG);rb(-88,88,-6,2,-2,2,0x2b5fd9,gateG);
-rb(84,96,-76,-64,101,124,0x2b5fd9);
+// MEGA TIER 1 BIN: raised electronics shelf to Z=212mm, extended floor Y[-108..+44], 3 stacked layers -> holds 32-36 balls!
+rb(-94,94,-108,42,212,215,0xd7dde4);
+{const g=new T.Group();lean.add(g);g.position.copy(P(0,-32,64));g.rotation.x=-Math.atan2(20,152);const m=new T.Mesh(new T.BoxGeometry(188,3,154),M(0xecebe6));g.add(m)}
+rb(-94,-88,-110,-106,47,212,0xecebe6);rb(88,94,-110,-106,47,212,0xecebe6);rb(-88,88,-110,-106,162,212,0xecebe6);
+// Steep orange front discharge ramp (Y=-108..-152, Z=54->18) for rapid 35-ball avalanche to Human Player!
+{const rg=new T.Group();lean.add(rg);rg.position.copy(P(0,-130,36));rg.rotation.x=-Math.atan2(36,44);
+ const rm=new T.Mesh(new T.BoxGeometry(176,3.5,58),M(0xff7b1c));rg.add(rm);
+ const gl=new T.Mesh(new T.BoxGeometry(3,18,58),M(0xe05a00));gl.position.set(-86.5,9,0);rg.add(gl);
+ const gr=new T.Mesh(new T.BoxGeometry(3,18,58),M(0xe05a00));gr.position.set(86.5,9,0);rg.add(gr);}
+const gateG=new T.Group();gateG.position.copy(P(0,-110,162));lean.add(gateG);rb(-88,88,-5,-1,-108,0,0x2b5fd9,gateG);rb(-88,88,-6,2,-2,2,0x2b5fd9,gateG);
 // hopper floor (slopes down to the front)
 {const m=rb(-94,94,-112,100,241,244,0xd7dde4);m.rotation.x=0;const g=new T.Group();lean.add(g);g.position.copy(P(0,-6,260.8));lean.remove(m);m.position.set(0,0,0);g.add(m);g.rotation.x=-Math.atan2(30,174)}
 rb(-94,94,40,43,36,83,0xd7dde4);rb(-94,94,30,116,145,148,0xd7dde4);rb(-94,94,100,103,270,340,0xd7dde4);
@@ -304,7 +303,7 @@ for(let k=0;k<2;k++)for(const off of [-12.5,12.5])rb(101,104,95+off-1,95+off+1,3
 {const sc=new T.Mesh(new T.CylinderGeometry(55,55,164,16,1,true,Math.PI*1.15,Math.PI*0.35),new T.MeshLambertMaterial({color:0xff8a1f,side:T.DoubleSide}));sc.rotation.z=Math.PI/2;sc.position.copy(P(0,95,37));lean.add(sc)}
 // S1: MG996R 360 intake servo (replaces illegal DC intake motor)
 rb(-124,-99,70,112,72,112,0x1f2937);
-rb(-40,40,-62,-8,133,149,0x1f4d8f);rb(-55,15,-22,4,46,68,0x1d1f23);rb(45,75,-45,-25,133,151,0x1e6b3a);
+rb(-40,40,-36,18,215,231,0x1f4d8f);rb(-55,15,-22,4,46,68,0x1d1f23);rb(45,75,-19,1,215,233,0x1e6b3a);
 // drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
 const wheels=[];
 for(const fy of [-85, 85])for(const s of [-1,1]){
@@ -626,7 +625,7 @@ const HOPA=1790; // mm/s2: g * sin(9.8 deg floor + 5 deg lean) * 5/7 for a rolli
 function segPush(b,x0,y0,x1,y1,rad){const dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy;let t=((b.X-x0)*dx+(b.Y-y0)*dy)/L2;t=clamp(t,0,1);const px=x0+dx*t,py=y0+dy*t;let nx=b.X-px,ny=b.Y-py;const d=Math.hypot(nx,ny);
   if(d<rad&&d>1e-6){nx/=d;ny/=d;b.X=px+nx*rad;b.Y=py+ny*rad;const vn=b.vX*nx+b.vY*ny;if(vn<0){b.vX-=1.3*vn*nx;b.vY-=1.3*vn*ny}}}
 function gateOpen(){return S.chuteAng<-15}
-const lowZ=Y=>Y<-63 ? Math.max(20, 74+(Y+63)*0.64)+20 : 84-(40-Y)*0.095+20;
+const lowZ=(Y,layer=0)=> (Y<-108 ? Math.max(18, 54+(Y+108)*0.82)+20 : 54+(Y+108)*0.132+20) + layer*34;
 // one sloped bin (tier 1 or tier 2): 2D rolling toward the front, walls, corner guides, ball-ball contact, an outlet that opens
 function binStep(list,dt,o){const n=3,h=dt/n;
   for(let it=0;it<n;it++){
@@ -638,21 +637,24 @@ function binStep(list,dt,o){const n=3,h=dt/n;
       if(b.Y<o.front&&!(o.open&&inLane)){b.Y=o.front;b.vY=Math.abs(b.vY)*0.25}
       if(o.open&&b.Y<o.exitY)o.exit(b)}
     for(let a=0;a<list.length;a++){const A=balls[list[a]];if(A.st!==o.st)continue;for(let c=a+1;c<list.length;c++){const B=balls[list[c]];if(B.st!==o.st)continue;
+      if(o.layered && (A.layer||0)!==(B.layer||0))continue;
       const dx=B.X-A.X,dy=B.Y-A.Y,d2=dx*dx+dy*dy;if(d2<1600&&d2>1e-4){const d=Math.sqrt(d2),ov=(40-d)/2,nx=dx/d,ny=dy/d;A.X-=nx*ov;A.Y-=ny*ov;B.X+=nx*ov;B.Y+=ny*ov;
-        const rv=(B.vX-A.vX)*nx+(B.vY-A.vY)*ny;if(rv<0){const j=rv*0.65;A.vX+=j*nx;A.vY+=j*ny;B.vX-=j*nx;B.vY-=j*ny}}}}}}
+        const rv=(B.vX-A.vX)*nx+(B.vY-A.vY)*ny;if(rv<0){const j=rv*0.65;A.vX+=j*nx;A.vY+=j*ny;B.X-=j*nx*0;B.vX-=j*nx;B.vY-=j*ny}}}}}}
 function robotBalls(dt,live){
-  const LV=520;
-  // lift: rollers move balls only while they turn; a ball waits if the one ahead or the spot on the tier 1 floor is taken
+  const LV=640;
+  // lift: rollers move balls rapidly into Mega Tier 1 bin (3 stacked layers -> holds 32-36 balls!)
   const lift=[];for(let i=0;i<NB;i++)if(balls[i].st==='lift')lift.push(i);
   lift.sort((a,b)=>balls[b].s-balls[a].s);
   if(S.intake){for(let k=0;k<lift.length;k++){const b=balls[lift[k]];let lim=LEND;if(k>0)lim=balls[lift[k-1]].s-42;b.s=Math.min(lim,b.s+LV*dt);
-      if(b.s>=LEND-0.5){const cand=[];for(let x=-70;x<=70;x+=10)cand.push(x);cand.sort((p,q)=>Math.abs(p-b.X)-Math.abs(q-b.X));
-        for(const x of cand){let free=true;for(const o of balls)if(o.st==='low'&&Math.hypot(o.X-x,o.Y-22)<41){free=false;break}
-          if(free){b.st='low';b.X=x;b.Y=22;b.vX=0;b.vY=-200;break}}}}}
-  // tier 1: wide 176mm bin (holds up to 15 balls) + downward front discharge ramp to Human Player
+      if(b.s>=LEND-0.5){const cand=[];for(let x=-72;x<=72;x+=12)cand.push(x);cand.sort((p,q)=>Math.abs(p-b.X)-Math.abs(q-b.X));
+        let placed=false;
+        for(let lay=0;lay<3&&!placed;lay++){
+          for(const x of cand){let free=true;for(const o of balls)if(o.st==='low'&&(o.layer||0)===lay&&Math.hypot(o.X-x,o.Y-30)<39){free=false;break}
+            if(free){b.st='low';b.layer=lay;b.X=x;b.Y=30;b.vX=0;b.vY=-240;placed=true;break}}}}}}
+  // Mega Tier 1 bin: 188x152x155mm (3 stacked layers, holds 32-36 balls!) + steep orange front discharge ramp
   const low=[];for(let i=0;i<NB;i++)if(balls[i].st==='low')low.push(i);
-  binStep(low,dt,{st:'low',acc:1380,walls:LWALLS,back:34,front:-52,lane:[-78,78],open:S.gateAng>65,exitY:-134,shake:0,
-    exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-138,lowZ(-138)));const f=fwd();const sp=Math.max(320,-b.vY*0.85);b.x=p.x;b.y=-p.z;b.z=Math.max(BR,p.y);b.vx=f[0]*sp;b.vy=f[1]*sp;b.vz=-40;b.st='air';b.fr=false}});
+  binStep(low,dt,{st:'low',layered:true,acc:1520,walls:LWALLS,back:40,front:-94,lane:[-78,78],open:S.gateAng>65,exitY:-142,shake:0,
+    exit:b=>{robot.updateMatrixWorld(true);const p=lean.localToWorld(P(b.X,-146,lowZ(-146,0)));const f=fwd();const sp=Math.max(360,-b.vY*0.9);b.x=p.x;b.y=-p.z;b.z=Math.max(BR,p.y);b.vx=f[0]*sp;b.vy=f[1]*sp;b.vz=-35;b.layer=0;b.st='air';b.fr=false}});
   // tier 2: the human player's balls roll to the chute, which pours them onto a trough
   const hop=[];for(let i=0;i<NB;i++)if(balls[i].st==='hop')hop.push(i);
   const open=gateOpen(), shake=(open?1800:0)+Math.min(2200,Math.abs(S.v)*5+Math.abs(S.w)*400);
@@ -864,7 +866,7 @@ function drawBalls(){robot.updateMatrixWorld(true);for(let i=0;i<NB;i++){const b
   if(b.st==='floor'||b.st==='air'||b.st==='mount'){mtx.makeTranslation(b.x,b.z,-b.y);inst.setMatrixAt(i,mtx)}
   else if(b.st==='lift'){const [Y,Z]=liftAt(b.s);tv.copy(lean.localToWorld(P(b.X,Y,Z)));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
   else if(b.st==='hop'){tv.copy(lean.localToWorld(P(b.X,b.Y,hopZ(b.Y))));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
-  else if(b.st==='low'){tv.copy(lean.localToWorld(P(b.X,b.Y,lowZ(b.Y))));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
+  else if(b.st==='low'){tv.copy(lean.localToWorld(P(b.X,b.Y,lowZ(b.Y,b.layer||0))));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
   else if(b.st==='chute'){tv.copy(chute.localToWorld(P(b.X,-b.u,20)));mtx.makeTranslation(tv.x,tv.y,tv.z);inst.setMatrixAt(i,mtx)}
   else inst.setMatrixAt(i,HIDE)}inst.instanceMatrix.needsUpdate=true}
 function hud(){

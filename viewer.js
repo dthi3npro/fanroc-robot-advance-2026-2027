@@ -163,14 +163,14 @@
       root.add(legalBox);
     }
 
-    // Tier 1 gate pivot
+    // Tier 1 gate pivot (Mega Tier 1 tall gate pivoted at Y=-111, Z=162)
     let gateP = null, gateOn = false, gateA = 0;
     if (parts.tier1_gate) {
       gateP = new THREE.Group();
-      gateP.position.set(0, -80.04, 119.76);
+      gateP.position.set(0, -111.0, 162.0);
       root.add(gateP);
       root.remove(parts.tier1_gate);
-      parts.tier1_gate.position.set(0, 80.04, -119.76);
+      parts.tier1_gate.position.set(0, 111.0, -162.0);
       gateP.add(parts.tier1_gate);
     }
 
@@ -204,11 +204,11 @@
       if (!s5WireMesh) return;
       const dz = -climbS;
       const hz = 643.0 + dz;
-      // Routed up fixed right aluminum mast (X=96) -> across crossbar -> into hook_servo!
+      // Routed from raised ThingBot board (Z=222) up fixed right aluminum mast (X=96) -> across crossbar -> into hook_servo!
       const pts = [
-        [ 38, -20, 146],
-        [ 92, -16, 146],
-        [ 96,   2, 340],
+        [ 38,   6, 222],
+        [ 92,   6, 222],
+        [ 96,   2, 380],
         [ 96,   2, 520 + dz * 0.5],
         [ 86,   0, 622 + dz],
         [ 32,  -6, 628 + dz],
@@ -220,25 +220,25 @@
     if (isAdv) {
       wireGroup = new THREE.Group();
       const addWire = (pts, col, r = 1.6) => wireGroup.add(new THREE.Mesh(buildTube(pts, r), wireMat(col)));
-      // Power (+7.4V red & GND black): 2x18650 battery (-36,-15,58) -> power_switch (-92,-80,61) -> ThingBot board (-36,-35,146)
+      // Power (+7.4V red & GND black): 2x18650 battery -> power_switch -> raised ThingBot board (Z=222)
       addWire([[-58,-22,58],[-90,-52,60],[-92,-76,61]], 0xdc2626, 2.2);
-      addWire([[-92,-76,65],[-92,-62,102],[-92,-44,144],[-38,-38,146]], 0xdc2626, 2.2);
-      addWire([[-54,-12,58],[-90,-26,82],[-90,-34,143],[-38,-32,146]], 0x111827, 2.2);
-      // PS2 6-pin ribbon: board (+38,-22,147) -> receiver (+58,-22,147)
-      addWire([[38,-22,147],[48,-22,147],[58,-22,147]], 0x2563eb, 2.0);
-      // M1..M4: 4x DC TT 1:48 Mecanum motors (FL, FR, BL, BR) neatly hugging inner walls X=±92
-      addWire([[-38,-14,145],[-92,-28,140],[-92,-56, 70],[-100,-68, 32]], 0xef4444, 1.5); // M1 FL
-      addWire([[ 38,-14,145],[ 92,-28,140],[ 92,-56, 70],[ 100,-68, 32]], 0xef4444, 1.5); // M2 FR
-      addWire([[-38,  0,145],[-92, 16,140],[-92, 52, 72],[-100, 62, 32]], 0xf97316, 1.5); // M3 BL
-      addWire([[ 38,  0,145],[ 92, 16,140],[ 92, 52, 72],[ 100, 62, 32]], 0xf97316, 1.5); // M4 BR
-      // S1 (intake_servo MG996R 360: -112,88,90) hugging left inner wall
-      addWire([[-38, -6,146],[-92, 18,143],[-92, 68,112],[-106, 86, 92]], 0xeab308, 1.5);
+      addWire([[-92,-76,65],[-92,-40,140],[-92,  0,220],[-38, -4,222]], 0xdc2626, 2.2);
+      addWire([[-54,-12,58],[-90,-10,120],[-90,  0,218],[-38,  4,222]], 0x111827, 2.2);
+      // PS2 6-pin ribbon: raised board (+38,4,223) -> receiver (+58,4,223)
+      addWire([[38,4,223],[48,4,223],[58,4,223]], 0x2563eb, 2.0);
+      // M1..M4: 4x DC TT 1:48 Mecanum motors neatly hugging inner walls X=±92
+      addWire([[-38,  2,221],[-92, -18,215],[-92,-62, 90],[-100,-68, 32]], 0xef4444, 1.5);
+      addWire([[ 38,  2,221],[ 92, -18,215],[ 92,-62, 90],[ 100,-68, 32]], 0xef4444, 1.5);
+      addWire([[-38, 14,221],[-92,  28,215],[-92, 56, 90],[-100, 62, 32]], 0xf97316, 1.5);
+      addWire([[ 38, 14,221],[ 92,  28,215],[ 92, 56, 90],[ 100, 62, 32]], 0xf97316, 1.5);
+      // S1 (intake_servo MG996R 360: -112,88,90)
+      addWire([[-38, 18,222],[-92, 38,215],[-92, 74,140],[-106, 86, 92]], 0xeab308, 1.5);
       // S2 (chute_servo MG996R 180 dual-linkage: -35,-118,203)
-      addWire([[-22,-48,147],[-32,-84,158],[-35,-112,188]], 0xeab308, 1.5);
+      addWire([[-22,-18,222],[-32,-70,218],[-35,-112,205]], 0xeab308, 1.5);
       // S3 (flag_servo MG996R 180: -86,-114,169)
-      addWire([[-38,-44,146],[-84,-68,150],[-86,-106,168]], 0xeab308, 1.5);
-      // S4 (winch_servo MG996R 360 + ratchet: +121,34,308) hugging right wall
-      addWire([[ 38, -8,146],[ 92, 12,152],[ 92, 26,248],[ 96, 32,298],[114, 34,306]], 0xfacc15, 1.6);
+      addWire([[-38,-14,222],[-88,-68,210],[-86,-106,174]], 0xeab308, 1.5);
+      // S4 (winch_servo MG996R 360 + ratchet: +121,34,308)
+      addWire([[ 38, 16,222],[ 92, 24,228],[ 96, 32,298],[114, 34,306]], 0xfacc15, 1.6);
       // S5 (hook_servo MG996R 360 bar-trolley dynamic cable!)
       s5WireMesh = new THREE.Mesh(new THREE.BufferGeometry(), wireMat(0xfacc15));
       wireGroup.add(s5WireMesh);
