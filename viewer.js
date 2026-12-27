@@ -140,9 +140,9 @@
           gg.position.sub(local);
           piv.add(gg);
         }
-        spinners.push([piv, -1]);
+        spinners.push([piv, 1]); // +X rotation moves roller bottom (0,0,-R) toward +Y (pulling balls IN!)
       });
-      // 36T drive gear on S1 servo (3.6:1 speed-up meshing with 10T roller gear: spins opposite at 1/3.6 speed)
+      // 36T drive gear on S1 servo (3.6:1 speed-up meshing with 10T roller gear: spins opposite at -1/3.6 speed)
       if (parts.intake_gear_drive) {
         const box = new THREE.Box3().setFromObject(parts.intake_gear_drive.children[0]);
         const local = root.worldToLocal(box.getCenter(new THREE.Vector3()));
@@ -152,7 +152,7 @@
         root.remove(parts.intake_gear_drive);
         parts.intake_gear_drive.position.sub(local);
         piv.add(parts.intake_gear_drive);
-        spinners.push([piv, 1 / 3.6]);
+        spinners.push([piv, -1 / 3.6]);
       }
     }
 
@@ -474,6 +474,7 @@
     const mo = new MutationObserver(() => { scene.background = bg(); need = true; });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
+    el._fit = fit;
     el._cleanup = () => {
       alive = false;
       cancelAnimationFrame(rafId);
@@ -498,8 +499,13 @@
     build(el);
   };
 
+  const ensureBuild = el => {
+    if (el._built) { if (el._fit) el._fit(); return; }
+    el._built = true;
+    build(el);
+  };
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { io.unobserve(e.target); build(e.target); }
+    if (e.isIntersecting) { io.unobserve(e.target); ensureBuild(e.target); }
   }), { rootMargin: '300px' });
-  document.querySelectorAll('.viewer').forEach(v => io.observe(v));
+  document.querySelectorAll('.viewer').forEach(v => { v._ensureBuild = () => ensureBuild(v); io.observe(v); });
 })();

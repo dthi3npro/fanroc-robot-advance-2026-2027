@@ -306,13 +306,13 @@ const gateG=new T.Group();gateG.position.copy(P(0,-110,162));lean.add(gateG); //
 rb(-94,94,100,103,270,340,0xd7dde4);
 {const seg=(x0,y0,x1,y1,h=60,zc=271)=>{const L=Math.hypot(x1-x0,y1-y0);const m=new T.Mesh(new T.BoxGeometry(L,h,3),M(0xe3e6ea));m.position.copy(P((x0+x1)/2,(y0+y1)/2,zc));m.rotation.y=Math.atan2(y1-y0,x1-x0);lean.add(m)};
  for(const w of HWALLS)seg(...w);for(const w of LWALLS)seg(...w,40,98)}
-// SINGLE FRONT ROLLER (like Robot Base!) mounted at Y=-128, Z=76 driven by S1 MG996R 360 on right cheek
+// SINGLE FRONT ROLLER (Z=92mm -> 34mm band gap / 45mm core clearance for Ø40mm balls!) driven by S1 MG996R 360 + 3.6:1 gears
 const roller=new T.Group();lean.add(roller);const rollerTop=new T.Group();lean.add(rollerTop);
 const rollers=[];
-{const g=new T.Group();g.position.copy(P(0,-128,76));lean.add(g);const c=new T.Mesh(new T.CylinderGeometry(16,16,184,12),M(0xf2f2f2));c.rotation.z=Math.PI/2;g.add(c);
+{const g=new T.Group();g.position.copy(P(0,-130,92));lean.add(g);const c=new T.Mesh(new T.CylinderGeometry(16,16,184,12),M(0xf2f2f2));c.rotation.z=Math.PI/2;g.add(c);
   for(let j=0;j<6;j++){const st=new T.Mesh(new T.BoxGeometry(176,3,3),M(0x1f2024));const a2=j/6*Math.PI;st.position.set(0,Math.cos(a2)*16,Math.sin(a2)*16);g.add(st)}rollers.push(g)}
 // S1: MG996R 360 front roller servo on right cheek
-rb(99,126,-142,-106,62,100,0x1f2937);
+rb(99,126,-142,-106,96,134,0x1f2937);
 rb(-40,40,-14,38,215,231,0x1f4d8f);rb(-38,38,58,86,215,237,0x1d1f23);rb(45,75,4,28,215,233,0x1e6b3a);
 // drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
 const frontWheelsG=new T.Group();lean.add(frontWheelsG);
@@ -686,7 +686,8 @@ function step(dt){
     wheels[2].rotation.x-=(vf-vs+vw)*dt/30;
     wheels[3].rotation.x-=(vf+vs-vw)*dt/30;
   } else { for(const w of wheels)w.rotation.x-=S.v*dt/30; }
-  {const sp=(S.intake?1:S.gate1?-1:0)*dt*12;for(const g of rollers)g.rotation.x+=sp}
+  // Negative rotation.x in Three.js (X, Z, Y) moves roller bottom (0,-R,0) toward +Z_three (+Y_design = INTO bin)!
+  {const sp=(S.intake?-1:S.gate1?1:0)*dt*14;for(const g of rollers)g.rotation.x+=sp}
   // mechanisms: when intaking, gate lifts 32 deg so balls stream in under gate; when discharging (K), opens 95 deg!
   const chTarget=S.gate?(S.trough===3?-30:-45):120;const gTgt=S.gate1?95:(S.intake?32:0);S.gateAng+=Math.sign(gTgt-S.gateAng)*Math.min(Math.abs(gTgt-S.gateAng),280*dt);S.chuteAng+=Math.sign(chTarget-S.chuteAng)*Math.min(Math.abs(chTarget-S.chuteAng),300*dt);
   if(!S.hang){const hkT=S.hookUp?240:0;S.hook+=Math.sign(hkT-S.hook)*Math.min(Math.abs(hkT-S.hook),hookV()*dt)}
