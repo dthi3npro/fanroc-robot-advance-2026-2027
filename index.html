@@ -392,9 +392,10 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
   </details>
 
   <details class="acc-box">
-    <summary>🖨️ 3. Tải lẻ 10 file In 3D (.STL — PLA &amp; PETG, đã sửa chuẩn khe bóng Ø40 mm)</summary>
+    <summary>🖨️ 3. Tải lẻ 10 file In 3D (.STL — <b>Tuỳ chọn / Optional</b>, có thể thay bằng Formex, nhôm &amp; đồ mua sẵn)</summary>
     <div class="acc-body">
-      <div class="dl" style="margin-top:0">
+      <p class="note" style="margin-top:0"><strong>Không có máy in 3D vẫn làm bình thường 100%!</strong> Toàn bộ chi tiết bên dưới đều là <b>tuỳ chọn (optional)</b>: dốc/máng/tay cờ cắt Formex 3–5 mm, roller dùng ống PVC Ø27 mm, móc leo xà uốn nhôm dẹt 20×3 mm, thanh răng/bánh răng mua bộ nhựa bán sẵn hoặc dùng dây dù tời.</p>
+      <div class="dl" style="margin-top:8px">
         <div class="dl-card"><b>Cặp bánh răng tăng tốc Intake 3.6:1 (36T→10T · PLA — Bản 4W)</b><a class="btn ghost" href="stl/banh-rang-tang-toc-intake-36-10-PLA.stl" download>Tải STL</a></div>
         <div class="dl-card"><b>Cặp bánh răng giảm tốc Leo xà 1:1.67 (12T→20T · PETG — Bản 4W)</b><a class="btn ghost" href="stl/banh-rang-giam-toc-leo-12-20-PETG.stl" download>Tải STL</a></div>
         <div class="dl-card"><b>Roller mũi đơn (PLA ×1)</b><a class="btn ghost" href="stl/roller-hut-PLA.stl" download>Tải STL</a></div>
@@ -504,15 +505,15 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
     ['Bánh xe', 'Bánh Mecanum Ø65 mm lỗ trục DC TT (2 loại A + 2 loại B)', '4 bánh', 'Lắp đối xứng chữ X nhìn từ trên xuống để đi ngang 360°'],
     ['Servo', 'Servo MG996R quay 360° nhông kim loại', '3 cái (+1 dự phòng)', 'S1 (roller mũi), S4 (leo xà), S5 (chạy dọc xà)'],
     ['Servo', 'Servo MG996R quay 180° nhông kim loại', '2 cái', 'S2 (máng đổ tầng 2), S3 (tay cắm cờ bình hành)'],
-    ['In 3D PLA', 'Roller mũi, Dốc 2 chiều, Máng T2, Tay cờ, Bánh răng Intake 36T→10T', '1 bộ (~300 g PLA)', 'In tường 3–4 lớp, infill 25–30%; thêm mút EVA 2 mm dán má càng cờ'],
-    ['In 3D PETG', '2 Móc xà, 2 Lẫy 1 chiều, 1 Thanh răng 240, 1 Bánh răng 12T, Giảm tốc 12T→20T', '1 bộ (~220 g PETG)', 'In infill 50–60% chịu tải leo xà'],
+    ['In 3D (Tuỳ chọn)', 'Cụm PLA: Roller, Dốc cam, Máng T2, Tay cờ, Bánh răng 36T→10T (OPTIONAL)', 'Tuỳ chọn', 'Không có máy in 3D: thay bằng ống PVC Ø27 (roller), Formex 3–5 mm (dốc/máng/tay cờ), bộ bánh răng nhựa DIY bán sẵn (~25k)'],
+    ['In 3D (Tuỳ chọn)', 'Cụm PETG: 2 Móc xà, 2 Lẫy, Thanh răng 240, Bánh răng 12T & 12T→20T (OPTIONAL)', 'Tuỳ chọn', 'Không có máy in 3D: uốn thanh nhôm dẹt 20×3 mm làm móc xà (còn cứng hơn PETG!), mua thanh răng nhựa sẵn hoặc dùng dây dù tời'],
   ];
   const BOM_2W = [
     ['Bánh xe', 'Bánh xe Ø65 mm trục DC TT (2 sau) + 2 Bánh cầu tự do Ø15 mm (trước)', '2 + 2 cái', 'Dùng 2 TT chạy xe, 2 TT còn lại cho Roller mũi & Chạy dọc xà'],
     ['Servo', 'Servo MG996R quay 360° nhông kim loại', '2 cái (+1 dự phòng)', 'S4 + S5 kéo 2 thanh răng đối xứng trái/phải (~20 kg lực nâng)'],
     ['Servo', 'Servo MG996R quay 180° (×2) + Servo mini SG90 (×1)', '2 + 1 cái', 'S1 (máng T2), S2 (tay cờ), S3 (SG90 kẹp/mở 2 hàm cờ riêng)'],
-    ['In 3D PLA', 'Roller mũi, Dốc 2 chiều, Máng T2, Tay cờ 2 hàm SG90, 2 Cục kê bánh cầu', '1 bộ (~280 g PLA)', 'In tường 3–4 lớp, infill 25–30%'],
-    ['In 3D PETG', '2 Móc xà, 2 Lẫy 1 chiều, 2 Thanh răng 240 mm, 2 Bánh răng 12T', '1 bộ (~260 g PETG)', 'In infill 50–60% cho hệ leo 2 thanh răng đối xứng'],
+    ['In 3D (Tuỳ chọn)', 'Cụm PLA: Roller, Dốc cam, Máng T2, Tay cờ 2 hàm SG90, Cục kê bánh cầu (OPTIONAL)', 'Tuỳ chọn', 'Không có máy in 3D: thay bằng ống PVC Ø27 (roller), Formex 3–5 mm (dốc/máng/cục kê/tay cờ), ngàm nhôm TT bán sẵn (~5k/cái)'],
+    ['In 3D (Tuỳ chọn)', 'Cụm PETG: 2 Móc xà, 2 Lẫy, 2 Thanh răng 240 mm, 2 Bánh răng 12T (OPTIONAL)', 'Tuỳ chọn', 'Không có máy in 3D: uốn nhôm dẹt 20×3 mm làm móc xà + mua bộ thanh răng nhựa M1/M1.5 bán sẵn (hoặc tời dây dù)'],
   ];
 
   let bomMode = '4w';
@@ -542,8 +543,13 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
   bomB2.addEventListener('click', () => { bomMode = '2w'; renderBom(); });
   document.getElementById('copyBomBtn').addEventListener('click', async e => {
     const items = [...BOM_COMMON, ...(bomMode === '4w' ? BOM_4W : BOM_2W)];
-    const txt = `DANH SÁCH VẬT TƯ ROBOT ADVANCE FANROC 2026-2027 (${bomMode === '4w' ? 'Bản 1: 4W Mecanum' : 'Bản 2: 2W Dual-Rack'})\n` +
-      items.map((it, i) => `${i+1}. [${it[0]}] ${it[1]} — SL: ${it[2]} (${it[3]})`).join('\n');
+    const req = items.filter(it => !it[0].includes('Tuỳ chọn'));
+    const opt = items.filter(it => it[0].includes('Tuỳ chọn'));
+    const txt = `DANH SÁCH VẬT TƯ ROBOT ADVANCE FANROC 2026-2027 (${bomMode === '4w' ? 'Bản 1: 4W Mecanum' : 'Bản 2: 2W Dual-Rack'})\n\n` +
+      `=== I. PHẦN BẮT BUỘC (MUA SẴN) ===\n` +
+      req.map((it, i) => `${i+1}. [${it[0]}] ${it[1]} — SL: ${it[2]} (${it[3]})`).join('\n') +
+      `\n\n=== II. PHẦN IN 3D — TUỲ CHỌN (OPTIONAL — KHÔNG CÓ MÁY IN 3D VẪN LÀM ĐƯỢC) ===\n` +
+      opt.map((it, i) => `${i+1}. ${it[1]} — ${it[3]}`).join('\n');
     try { await navigator.clipboard.writeText(txt); e.currentTarget.textContent = '✅ Đã copy danh sách!'; setTimeout(() => e.currentTarget.textContent = '📋 Copy danh sách gửi trường', 2200); }
     catch { alert(txt); }
   });
