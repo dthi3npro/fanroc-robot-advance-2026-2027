@@ -7,7 +7,7 @@
 
   const FORMEX5 = new Set(['deck', 'side_l', 'side_r']);
   const FORMEX3 = new Set(['ceiling', 'tier1_back', 'tier1_floor', 'tier1_front', 'tier1_guide_l', 'tier1_guide_r', 'hopper_back', 'hopper_floor', 'funnel_l', 'funnel_r', 'chute_servo_plate']);
-  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'caster_mount_l', 'caster_mount_r', 'roller', 'intake_bracket', 'intake_gear_drive', 'intake_gear_roller', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'rack_l', 'pinion', 'pinion_l', 'climb_gear_drive', 'climb_gear_driven', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket', 'climb_bracket_l']);
+  const PRINT3D = new Set(['bracket_fl', 'bracket_fr', 'bracket_bl', 'bracket_br', 'caster_mount_l', 'caster_mount_r', 'roller', 'intake_bracket', 'intake_gear_drive', 'intake_gear_roller', 'tier1_ramp', 'chute', 'chute_arm', 'chute_rod', 'chute_hinge_l', 'chute_hinge_r', 'link_lo', 'link_hi', 'holder', 'flag_sg90_mount', 'flag_jaw_l', 'flag_jaw_r', 'flag_pull_yoke', 'rack', 'rack_l', 'pinion', 'pinion_l', 'climb_gear_drive', 'climb_gear_driven', 'climb_ratchet_pawl', 'climb_ratchet_pawl_l', 'hook_r', 'hook_l', 'hook_latch_r', 'hook_latch_l', 'drive_bracket', 'climb_bracket', 'climb_bracket_l']);
   const XRAY_HIDE = new Set(['side_l', 'slide_out_l', 'slide_mid_l', 'slide_in_l', 'rack_l', 'wheel_fl', 'wheel_bl']);
 
   function getMat(n) {

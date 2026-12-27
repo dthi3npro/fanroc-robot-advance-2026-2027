@@ -222,15 +222,15 @@ button:disabled{opacity:.4;cursor:default}
       title: 'Bước 10 — Lắp 2 ray trượt & 2 Thanh răng ĐỐI XỨNG Trái/Phải (S4 + S5 — 20 kg!)',
       desc: 'Kẹp 2 nẹp nhôm 2 mm sau vách Formex, bắt 2 bộ ray bi 3 tầng và gắn ĐỐI XỨNG CẢ HAI BÊN TRÁI & PHẢI: 2 thanh răng 240 mm M1.5, 2 bánh răng 12 răng và 2 servo MG996R 360° (S4, S5)!',
       tip: '2 servo MG996R 360° kéo đồng thời cả 2 bên tạo tổng lực nâng ~20 kg (dư tải 10×), cân bằng 50/50 tuyệt đối không bao giờ kẹt ray!',
-      parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'rack_l', 'climb_bracket', 'climb_bracket_l', 'climb_servo', 'climb_servo_l', 'pinion', 'pinion_l'],
-      exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], rack_l:[-105,0,70], climb_bracket:[70,-30,10], climb_bracket_l:[-70,-30,10], climb_servo:[95,-30,10], climb_servo_l:[-95,-30,10], pinion:[85,-15,15], pinion_l:[-85,-15,15] },
+      parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'rack_l', 'climb_bracket', 'climb_bracket_l', 'climb_shaft', 'climb_shaft_l', 'climb_servo', 'climb_servo_l', 'pinion', 'pinion_l', 'climb_ratchet_pawl', 'climb_ratchet_pawl_l'],
+      exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], rack_l:[-105,0,70], climb_bracket:[70,-30,10], climb_bracket_l:[-70,-30,10], climb_shaft:[85,-15,15], climb_shaft_l:[-85,-15,15], climb_servo:[105,-30,10], climb_servo_l:[-105,-30,10], pinion:[85,-15,15], pinion_l:[-85,-15,15], climb_ratchet_pawl:[95,-10,25], climb_ratchet_pawl_l:[-95,-10,25] },
       cam: [1.4, 0.65, 1.2],
     } : {
       title: 'Bước 10 — Lắp 2 ray trượt, thanh răng 240 mm & giảm tốc leo xà 1:1.67 (12T→20T — Bản 4W)',
       desc: 'Kẹp 2 nẹp nhôm 2 mm sau vách Formex, bắt 2 bộ ray trượt bi 3 tầng hai bên hông, gắn thanh răng 240 mm M1.5 (PETG) lên ray phải, lắp servo S4 (MG996R 360°) truyền qua cặp bánh răng giảm tốc 12T→20T (M1.25) kéo bánh răng 12 răng ăn khớp thanh răng.',
       tip: 'Nhờ giảm tốc 1:1.67 (12T→20T), mô-men tải liên tục trên S4 giảm từ 2,98 xuống chỉ còn 1,78 kg·cm (dư tải 2,2× liên tục / 5,3× cực đại), không sụt áp mạch ThingBot!',
-      parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'climb_bracket', 'climb_servo', 'climb_gear_drive', 'climb_gear_driven', 'pinion'],
-      exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], climb_bracket:[70,-30,10], climb_servo:[102,-30,0], climb_gear_drive:[92,-22,4], climb_gear_driven:[92,-22,18], pinion:[85,-15,15] },
+      parts: ['slide_backup_r', 'slide_backup_l', 'slide_out_r', 'slide_out_l', 'slide_mid_r', 'slide_mid_l', 'slide_in_r', 'slide_in_l', 'rack', 'climb_bracket', 'climb_shaft', 'climb_servo', 'climb_gear_drive', 'climb_gear_driven', 'pinion', 'climb_ratchet_pawl'],
+      exp: { slide_backup_r:[35,0,15], slide_backup_l:[-35,0,15], slide_out_r:[65,0,20], slide_out_l:[-65,0,20], slide_mid_r:[80,0,40], slide_mid_l:[-80,0,40], slide_in_r:[95,0,65], slide_in_l:[-95,0,65], rack:[105,0,70], climb_bracket:[70,-30,10], climb_shaft:[88,-18,15], climb_servo:[108,-30,0], climb_gear_drive:[94,-22,4], climb_gear_driven:[94,-22,18], pinion:[85,-15,15], climb_ratchet_pawl:[95,-10,28] },
       cam: [1.4, 0.65, 1.2],
     },
     is2W ? {
@@ -260,7 +260,7 @@ button:disabled{opacity:.4;cursor:default}
 
   const F5 = new Set(['deck','side_l','side_r']);
   const F3 = new Set(['ceiling','tier1_back','tier1_floor','tier1_front','tier1_guide_l','tier1_guide_r','hopper_back','hopper_floor','funnel_l','funnel_r','chute_servo_plate']);
-  const P3 = new Set(['bracket_fl','bracket_fr','bracket_bl','bracket_br','caster_mount_l','caster_mount_r','roller','intake_bracket','intake_gear_drive','intake_gear_roller','tier1_ramp','chute','chute_arm','chute_rod','chute_hinge_l','chute_hinge_r','link_lo','link_hi','holder','flag_sg90_mount','flag_jaw_l','flag_jaw_r','rack','rack_l','pinion','pinion_l','climb_gear_drive','climb_gear_driven','hook_r','hook_l','hook_latch_l','hook_latch_r','drive_bracket','climb_bracket','climb_bracket_l']);
+  const P3 = new Set(['bracket_fl','bracket_fr','bracket_bl','bracket_br','caster_mount_l','caster_mount_r','roller','intake_bracket','intake_gear_drive','intake_gear_roller','tier1_ramp','chute','chute_arm','chute_rod','chute_hinge_l','chute_hinge_r','link_lo','link_hi','holder','flag_sg90_mount','flag_jaw_l','flag_jaw_r','rack','rack_l','pinion','pinion_l','climb_gear_drive','climb_gear_driven','climb_ratchet_pawl','climb_ratchet_pawl_l','hook_r','hook_l','hook_latch_l','hook_latch_r','drive_bracket','climb_bracket','climb_bracket_l']);
   const matClass = n => F5.has(n) ? '' : F3.has(n) ? 'f3' : P3.has(n) ? 'p3' : 'el';
   const matLabel = n => F5.has(n) ? 'Formex 5mm' : F3.has(n) ? 'Formex 3mm' : P3.has(n) ? 'In 3D (PLA/PETG)' : 'Điện tử / Cơ khí';
 
