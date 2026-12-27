@@ -157,32 +157,36 @@ button:disabled{opacity:.4;cursor:default}
       cam: [1.2, 0.55, -1.4],
     },
     {
-      title: 'Bước 4 — Lắp dốc cam 2 chiều thành cao 42 mm chống vương vãi bóng',
-      desc: 'Lắp dốc cam 2 chiều (PLA) có 2 thành chắn cao 42 mm ốp kín 2 bên mép roller — vừa đón bóng lăn vào kho tầng 1, vừa giữ bóng trượt thẳng khi đảo chiều nhả ra mà không văng sang hai bên.',
-      tip: 'Gầm dốc thoáng 16 mm không cạ thảm, hai thành cao 42 mm chống vương vãi bóng khi xả nhanh.',
+      title: is2W ? 'Bước 4 — Lắp dốc cam 2 chiều siêu thoải 20° (mũi 5,5 mm ngay đầu chúi 5°)' : 'Bước 4 — Lắp dốc cam 2 chiều mũi vát 7 mm chống ủi & thành cao 42 mm',
+      desc: is2W
+        ? 'Nhờ đầu xe chúi 5° trên 2 bánh bi cầu, mũi sàn đã hạ sát thảm (Z≈24 mm) nên dốc cam chỉ cần nghiêng siêu thoải 20° (mũi 5,5 mm → miệng kho 26,5 mm) cùng 2 thành chắn chống văng bóng!'
+        : 'Lắp dốc cam 2 chiều mũi vát thấp 7 mm (chui xuống dưới bụng bóng Ø40 chống ủi) kèm 2 thành chắn cao 42 mm ốp kín 2 bên mép roller — vừa đón bóng lăn vào, vừa giữ bóng trượt thẳng khi nhả.',
+      tip: is2W ? 'Có thể cắt dốc bằng Formex 3 mm (không cần in 3D). Dốc thoải 20° giúp bóng 2,7 g leo nhẹ tênh!' : 'Mép vát mũi dốc 7 mm chui dưới bụng bóng (tâm bóng 20 mm) giúp không bị ủi bóng chạy mất.',
       parts: ['tier1_ramp'],
       exp: { tier1_ramp:[0,-110,-15] },
       cam: [0.95, 0.45, -1.55],
     },
     is2W ? {
-      title: 'Bước 5 — Lắp 1 roller mũi đơn & motor vàng DC TT 1:48 (M3 — Bản 2W)',
-      desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất qua 2 má mũi phía trên dốc cam 2 chiều, gắn thẳng động cơ DC TT 1:48 (M3) lên má mũi phải (200 RPM ăn & nhả bóng siêu cuốn!).',
-      tip: 'Dùng cổng M3 cho roller mũi giúp tiết kiệm 1 servo để dành cho hệ 2 thanh răng đối xứng + SG90 kẹp cờ riêng!',
+      title: 'Bước 5 — Lắp 1 roller mũi đặt ngay đầu chúi (Z=71 mm) & motor DC TT 1:48 (M3)',
+      desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất ngay phía trên dốc thoải 20° ở mũi chúi (tâm Z=71 mm → khe dây thun 34,5 mm / lõi trục 45,5 mm > Ø40 mm), gắn thẳng động cơ DC TT 1:48 (M3 · ~240 RPM) lên má mũi phải.',
+      tip: 'Đặt roller ngay phía đầu chúi giúp bóng chui thẳng vào kho theo chiều nghiêng tự nhiên, hoàn toàn không kẹt bóng cứng Ø40 mm!',
       parts: ['intake_bracket', 'intake_motor', 'axle', 'roller', 'bands'],
       exp: { intake_bracket:[70,-55,0], intake_motor:[98,-55,0], axle:[0,-85,0], roller:[0,-95,0], bands:[0,-95,0] },
       cam: [1.15, 0.45, -1.45],
     } : {
-      title: 'Bước 5 — Lắp 1 roller mũi đơn, servo S1 & cặp bánh răng tăng tốc 3.6:1 (36T→10T — Bản 4W)',
-      desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất qua 2 má mũi phía trên dốc cam 2 chiều, gắn servo S1 (MG996R 360°) lên má mũi phải nối qua cặp bánh răng tăng tốc 36T→10T (M1.0, khoảng cách tâm 23 mm) để đẩy tốc độ roller từ 55 lên ~200 RPM!',
-      tip: 'MG996R 360° quay thẳng chỉ 55 RPM (~0,1 m/s) rất chậm; qua cặp 36T→10T đạt ~200 RPM (~0,44 m/s) cuốn bóng siêu mượt mà vẫn dư >50× mô-men.',
+      title: 'Bước 5 — Lắp 1 roller mũi (Z=92 mm), servo S1 & bánh răng tăng tốc 3.6:1 (36T→10T)',
+      desc: 'Xỏ trục thép 8 mm và 1 roller dây thun duy nhất ở Z=92 mm (khe dây thun 34 mm / lõi 45 mm > Ø40 mm), gắn servo S1 (MG996R 360°) lên má mũi phải nối qua cặp bánh răng tăng tốc 36T→10T (M1.0, khoảng cách tâm 23 mm) đẩy tốc độ lên ~200 RPM!',
+      tip: 'MG996R 360° quay thẳng chỉ 55 RPM; qua cặp 36T→10T đạt ~200 RPM (~0,37 m/s) cuốn bóng siêu mượt mà vẫn dư >4× lực liên tục.',
       parts: ['intake_bracket', 'intake_servo', 'intake_gear_drive', 'intake_gear_roller', 'axle', 'roller', 'bands'],
       exp: { intake_bracket:[70,-55,0], intake_servo:[105,-55,15], intake_gear_drive:[88,-55,12], intake_gear_roller:[88,-55,-8], axle:[0,-85,0], roller:[0,-95,0], bands:[0,-95,0] },
       cam: [1.15, 0.45, -1.45],
     },
     {
-      title: 'Bước 6 — Kiểm tra khoảng hở roller mũi & dốc cam 2 chiều',
-      desc: 'Đảm bảo khe hở giữa dây thun roller (Z=66 mm) và mặt dốc cam (Z=32 mm) đạt ~34 mm để ép nhẹ bóng Ø40 mm cuộn êm vào kho 40 bóng.',
-      tip: 'Test thử lăn 1 quả bóng bàn: chỉ cần quay thuận S1 là bóng tự leo dốc chui tọt vào kho tầng 1.',
+      title: 'Bước 6 — Kiểm tra khe hở roller mũi chuẩn bóng bàn Ø40 mm & chiều quay',
+      desc: is2W
+        ? 'Đảm bảo khe vuông góc từ dốc 20° đến dây thun đạt ~34,5 mm (ép thun 5,5 mm) và đến lõi ống trục đạt 45,5 mm (> Ø40 mm). Chiều hút: đáy roller quay từ trước ra sau (-Y → +Y).'
+        : 'Đảm bảo khe vuông góc từ dốc cam đến dây thun đạt ~34 mm (ép thun 6 mm) và đến lõi ống trục đạt 45 mm (> Ø40 mm). Chiều hút: đáy roller quay từ trước ra sau (-Y → +Y).',
+      tip: 'Test lăn thử bóng bàn Ø40 mm bằng tay: bóng chỉ chạm đàn hồi vào dây thun, tuyệt đối không cạ vào lõi cứng giữa roller!',
       parts: ['roller', 'bands', 'tier1_ramp'],
       exp: { roller:[0,-55,20], bands:[0,-55,20], tier1_ramp:[0,-75,-15] },
       cam: [1.35, 0.38, -1.25],

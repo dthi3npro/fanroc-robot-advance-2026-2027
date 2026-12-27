@@ -216,9 +216,9 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
       <h2>Chơi thử trận đấu 3D — FAnRoC Sim (Có chế độ Leo đại &amp; Vật lý rớt thật!)</h2>
       <p class="note">Chọn Bản 4W/2W, chọn <b>🧗 Leo đại</b> để tự lái áp xà (lệch &gt;18°, 1 móc hay quá tải sẽ trượt rớt &amp; văng bóng!). Chỉ thống kê số bóng luyện tập, không tính điểm.</p>
     </div>
-    <a class="btn ghost" href="sim.html?v=17" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
+    <a class="btn ghost" href="sim.html?v=18" target="_blank" rel="noopener">Mở Sim toàn màn hình ↗</a>
   </div>
-  <iframe class="frame sim" data-src="sim.html?v=17" title="Trò chơi mô phỏng FAnRoC"></iframe>
+  <iframe class="frame sim" data-src="sim.html?v=18" title="Trò chơi mô phỏng FAnRoC"></iframe>
 </section>
 
 <!-- TAB 3: LEGO GUIDE 12 STEPS (LAZY LOADED ON CLICK!) -->
@@ -231,23 +231,27 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
     <div class="btn-row">
       <button type="button" class="btn" id="guideBtn4W" style="background:var(--field)">🚗 Sách Bản 1 (4W)</button>
       <button type="button" class="btn ghost" id="guideBtn2W">⚙️ Sách Bản 2 (2W)</button>
-      <a class="btn ghost" id="guideOpenTab" href="guide.html?var=4w&v=6" target="_blank" rel="noopener">Mở toàn màn hình ↗</a>
+      <a class="btn ghost" id="guideOpenTab" href="guide.html?var=4w&v=7" target="_blank" rel="noopener">Mở toàn màn hình ↗</a>
     </div>
   </div>
-  <iframe class="frame guide" id="guideFrame" data-src="guide.html?var=4w&v=6" title="Hướng dẫn lắp robot advance"></iframe>
+  <iframe class="frame guide" id="guideFrame" data-src="guide.html?var=4w&v=7" title="Hướng dẫn lắp robot advance"></iframe>
 </section>
 
-<!-- TAB 4: VIDEO (LAZY LOADED ON CLICK!) -->
+<!-- TAB 4: VIDEO (LAZY LOADED ON CLICK! BOTH 4W & 2W FULL 12-STEP HD VIDEOS!) -->
 <section class="band tab-panel" id="tab-video">
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
     <div>
-      <h2>Video lắp ráp 12 bước (1280×720 • 24fps)</h2>
-      <p class="note">Dựng trực tiếp từ bản CAD 3D — tải về chiếu trên lớp cho học sinh xem offline.</p>
+      <h2>Video lắp ráp 12 bước (1280×720 • 24fps — Đủ cả Bản 1 &amp; Bản 2)</h2>
+      <p class="note">Chọn xem hoặc tải video lắp ráp chi tiết cho <b>Bản 1 (4W Mecanum)</b> hoặc <b>Bản 2 (2W — Chúi mũi 5° trên 2 bi cầu + Roller ngay mũi chúi + 2 Thanh răng)</b>.</p>
     </div>
-    <a class="btn ghost" href="robot-advance-lap-rap.mp4?v=6" download="robot-advance-lap-rap.mp4">Tải video (.mp4)</a>
+    <div class="btn-row">
+      <button type="button" class="btn" id="vidBtn4W" style="background:var(--field)">🚗 Video Bản 1 (4W)</button>
+      <button type="button" class="btn ghost" id="vidBtn2W">⚙️ Video Bản 2 (2W Chúi mũi)</button>
+      <a class="btn ghost" id="vidDl" href="robot-advance-lap-rap.mp4?v=7" download="robot-advance-lap-rap.mp4">Tải video (.mp4)</a>
+    </div>
   </div>
   <div class="video-wrap">
-    <video controls preload="none" playsinline data-src="robot-advance-lap-rap.mp4?v=6"></video>
+    <video id="advVideo" controls preload="none" playsinline data-src="robot-advance-lap-rap.mp4?v=7"></video>
   </div>
 </section>
 
@@ -465,26 +469,34 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
   const initHash = location.hash.replace('#', '');
   if (initHash && document.getElementById('tab-' + initHash)) openTab(initHash);
 
-  // 4W <-> 2W Variant Switcher (synced across 3D Viewer & Guide)
+  // 4W <-> 2W Variant Switcher (synced across 3D Viewer, Guide & Video!)
   const b4 = document.getElementById('btnVar4W'), b2 = document.getElementById('btnVar2W'), vn = document.getElementById('varNote');
   const g4 = document.getElementById('guideBtn4W'), g2 = document.getElementById('guideBtn2W'), gOpen = document.getElementById('guideOpenTab'), gf = document.getElementById('guideFrame');
+  const v4 = document.getElementById('vidBtn4W'), v2 = document.getElementById('vidBtn2W'), vDl = document.getElementById('vidDl'), vEl = document.getElementById('advVideo');
   const setVar = (is2w) => {
     b4.className = is2w ? 'btn ghost' : 'btn'; b4.style.background = is2w ? '' : 'var(--field)';
     b2.className = is2w ? 'btn' : 'btn ghost'; b2.style.background = is2w ? 'var(--field)' : '';
     g4.className = is2w ? 'btn ghost' : 'btn'; g4.style.background = is2w ? '' : 'var(--field)';
     g2.className = is2w ? 'btn' : 'btn ghost'; g2.style.background = is2w ? 'var(--field)' : '';
+    v4.className = is2w ? 'btn ghost' : 'btn'; v4.style.background = is2w ? '' : 'var(--field)';
+    v2.className = is2w ? 'btn' : 'btn ghost'; v2.style.background = is2w ? 'var(--field)' : '';
     if (vn) vn.textContent = is2w
       ? 'Đang xem: 2 Bánh (2 bánh bi cầu chúi mũi 5° + Roller ngay mũi chúi · SG90 kẹp cờ + 2 Thanh răng 20 kg!)'
       : 'Đang xem: 4 Bánh Mecanum (4 TT bánh + 5 Servo · 3.6:1 intake & 1:1.67 leo xà)';
     if (window.switchAdvVariant) window.switchAdvVariant(is2w ? 'm/robot2w' : 'm/robot');
-    const url = is2w ? 'guide.html?var=2w&v=6' : 'guide.html?var=4w&v=6';
+    const url = is2w ? 'guide.html?var=2w&v=7' : 'guide.html?var=4w&v=7';
     if (gOpen) gOpen.href = url;
     if (gf) { if (gf.hasAttribute('data-src')) gf.dataset.src = url; else gf.src = url; }
+    const vUrl = is2w ? 'robot-advance-2w-lap-rap.mp4?v=1' : 'robot-advance-lap-rap.mp4?v=7';
+    if (vDl) { vDl.href = vUrl; vDl.download = is2w ? 'robot-advance-2w-lap-rap.mp4' : 'robot-advance-lap-rap.mp4'; }
+    if (vEl) { if (vEl.hasAttribute('data-src')) vEl.dataset.src = vUrl; else { vEl.src = vUrl; vEl.load(); } }
   };
   b4.addEventListener('click', () => setVar(false));
   b2.addEventListener('click', () => setVar(true));
   g4.addEventListener('click', () => setVar(false));
   g2.addEventListener('click', () => setVar(true));
+  v4.addEventListener('click', () => setVar(false));
+  v2.addEventListener('click', () => setVar(true));
 
   // Interactive BOM Checklist (4W & 2W) + 1-click Copy for School
   const BOM_COMMON = [
@@ -497,7 +509,7 @@ footer{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
     ['Khung', 'Tấm nhựa Formex trắng 3 mm (900 × 600 mm)', '1 tấm', 'Cắt CNC hoặc rọc tay bằng dao rọc giấy + thước thép'],
     ['Leo xà', 'Ray trượt bi 3 tầng dài 250 mm (bản 35–42 mm)', '1 cặp (2 thanh)', 'Hành trình kéo ~240 mm'],
     ['Leo xà', 'Thanh nhôm hộp 15×15 mm + nẹp nhôm dẹt dày 2 mm', '1 mét', 'Thanh ngang nối 2 móc & 2 nẹp gia cố sau vách Formex chỗ bắt ray'],
-    ['Cơ khí', 'Trục inox Ø8×220 mm + 4 bạc đạn 624ZZ/608ZZ + Bánh chạy xà Ø38 mm', '1 bộ', 'Trục roller mũi, con lăn trên móc leo xà & bánh chạy dọc xà'],
+    ['Cơ khí', 'Trục inox Ø8×220 mm + Trục thép Ø5×40 mm (×2) + 4 bạc đạn 624ZZ + Bánh chạy xà Ø38 mm', '1 bộ', 'Trục roller mũi, trục gối đỡ 2 đầu cho bánh răng leo xà, con lăn trên móc & bánh chạy xà'],
     ['Cơ khí', 'Dây thun bảng vừa / dây cao su ống Ø4 mm + Bóng bàn Ø40 mm', '1 bịch + 40 quả', '6–8 sợi thun cho roller + bóng Cam & Xanh để tập'],
     ['Ốc & Keo', 'Vít inox M3 (10/16/25/30 mm) + Đai ốc Nylock + Long đền M3 + Trụ đồng', '1 bộ (~100 con)', 'Bắt buộc lót long đền trên Formex; kèm keo 502, keo nến, dây rút'],
   ];
