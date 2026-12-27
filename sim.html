@@ -121,7 +121,7 @@ summary{cursor:pointer;font-weight:600;min-height:28px}
     <div class="lab">Phiên bản Robot Advance V3</div>
     <div class="choices" id="variantChoices">
       <button class="choice sel" data-v="4w"><b>🚗 4 Bánh Mecanum</b><small>Đi ngang 360° (Q/C) · 1 thanh răng phải</small></button>
-      <button class="choice" data-v="2w"><b>⚙️ 2 Bánh — Dual Rack 20 kg</b><small>2 thanh răng trái/phải + SG90 kẹp cờ riêng</small></button>
+      <button class="choice" data-v="2w"><b>⚙️ 2 Bánh — Chúi mũi 2 bi cầu + Dual Rack 20 kg</b><small>Đầu chúi xuống 5° trên 2 bánh bi cầu · Roller đặt ngay mũi chúi + SG90 kẹp cờ</small></button>
     </div>
     <div class="lab">Chế độ Leo xà</div>
     <div class="choices" id="climbChoices">
@@ -317,7 +317,8 @@ rb(-40,40,-14,38,215,231,0x1f4d8f);rb(-38,38,58,86,215,237,0x1d1f23);rb(45,75,4,
 // drive: 4x yellow DC TT 1:48 motors + 4x 65mm Mecanum wheels (100% Luat V4: 4/4 DC TT!)
 const frontWheelsG=new T.Group();lean.add(frontWheelsG);
 const castersG=new T.Group();castersG.visible=false;lean.add(castersG);
-for(const x of [-108,108]){const c=new T.Mesh(new T.SphereGeometry(7,10,8),M(0xd9dde3));c.position.copy(P(x,-95,7));castersG.add(c);rb(x-9,x+9,-106,-84,12,42,DARK,castersG)}
+// Compact front ball casters bolted directly under pitched-down front deck (NO tall stilts -> nose pitches DOWN 5 deg!)
+for(const x of [-96,96]){const c=new T.Mesh(new T.SphereGeometry(8,10,8),M(0xd9dde3));c.position.copy(P(x,-96,5));castersG.add(c);rb(x-10,x+10,-106,-86,10,16,DARK,castersG)}
 const wheels=[];
 for(const fy of [-85, 85])for(const s of [-1,1]){
   const par = fy<0 ? frontWheelsG : lean;
@@ -377,6 +378,8 @@ document.querySelectorAll('#variantChoices .choice').forEach(b=>b.addEventListen
   variant=b.dataset.v;
   const is2=variant==='2w';
   frontWheelsG.visible=!is2;castersG.visible=is2;leftRackG.visible=is2;leftPinionG.visible=is2;sg90FlagG.visible=is2;
+  lean.rotation.x = is2 ? -5.5*D2R : -1.5*D2R;
+  lean.position.y = is2 ? 6.0 : 8.3;
 }));
 const plantedFlag=flagG.clone();plantedFlag.visible=false;scene.add(plantedFlag);
 // target ring for flag aim

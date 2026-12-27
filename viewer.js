@@ -38,6 +38,7 @@
     const base = el.dataset.model;
     const isAdv = base === 'm/robot' || base === 'm/robot2w';
     const is2W = base === 'm/robot2w';
+    const curAxis = is2W ? [0, -0.1738, 0.9848] : AXIS;
     if (el._cleanup) { el._cleanup(); el._cleanup = null; }
     let meta, buf;
     try {
@@ -222,7 +223,9 @@
     let flagAnimOn = false, flagA = 0;
     const linkLoP = new THREE.Group(), linkHiP = new THREE.Group(), flagHeadP = new THREE.Group();
     const jawLP = new THREE.Group(), jawRP = new THREE.Group();
-    const PIV_LO = [-117.5, -124.5, 168.0], PIV_HI = [-107.0, -124.5, 208.0], ARM_L = 225.0;
+    const PIV_LO = is2W ? [-117.5, -123.8, 150.4] : [-117.5, -124.5, 168.0];
+    const PIV_HI = is2W ? [-107.0, -127.3, 190.3] : [-107.0, -124.5, 208.0];
+    const ARM_L = 225.0;
     const hasActiveJaws = !!(parts.flag_clamp_servo && parts.flag_jaw_l && parts.flag_jaw_r);
     if (isAdv && parts.link_lo && parts.link_hi && parts.holder) {
       linkLoP.position.set(...PIV_LO); root.add(linkLoP);
@@ -236,10 +239,11 @@
         flagHeadP.add(parts[fn]);
       }
       if (hasActiveJaws) {
-        jawLP.position.set(-101.0, -141.0, 394.0); flagHeadP.add(jawLP);
-        root.remove(parts.flag_jaw_l); parts.flag_jaw_l.position.set(101.0, 141.0, -394.0); jawLP.add(parts.flag_jaw_l);
-        jawRP.position.set(-79.0, -141.0, 394.0); flagHeadP.add(jawRP);
-        root.remove(parts.flag_jaw_r); parts.flag_jaw_r.position.set(79.0, 141.0, -394.0); jawRP.add(parts.flag_jaw_r);
+        const jy = is2W ? -159.9 : -141.0, jz = is2W ? 374.1 : 394.0;
+        jawLP.position.set(-101.0, jy, jz); flagHeadP.add(jawLP);
+        root.remove(parts.flag_jaw_l); parts.flag_jaw_l.position.set(101.0, -jy, -jz); jawLP.add(parts.flag_jaw_l);
+        jawRP.position.set(-79.0, jy, jz); flagHeadP.add(jawRP);
+        root.remove(parts.flag_jaw_r); parts.flag_jaw_r.position.set(79.0, -jy, -jz); jawRP.add(parts.flag_jaw_r);
       }
     }
 
@@ -254,15 +258,15 @@
     );
     const updateS5Wire = (climbS = 0) => {
       if (!s5WireMesh) return;
-      const hy = -15.6 + AXIS[1] * climbS;
-      const hz = 438.0 + AXIS[2] * climbS;
+      const hy = -15.6 + curAxis[1] * climbS;
+      const hz = (is2W ? 426.0 : 438.0) + curAxis[2] * climbS;
       // Routed from raised ThingBot board (Z=222) up right wall -> across crossbar -> into hook_servo!
       const pts = [
         [ 38,   6, 222],
         [ 92,   6, 222],
-        [ 92,  -4 + AXIS[1] * climbS * 0.5, 320 + AXIS[2] * climbS * 0.5],
-        [ 86,   0 + AXIS[1] * climbS, 418 + AXIS[2] * climbS],
-        [ 32,  -6 + AXIS[1] * climbS, 424 + AXIS[2] * climbS],
+        [ 92,  -4 + curAxis[1] * climbS * 0.5, 320 + curAxis[2] * climbS * 0.5],
+        [ 86,   0 + curAxis[1] * climbS, 412 + curAxis[2] * climbS],
+        [ 32,  -6 + curAxis[1] * climbS, 418 + curAxis[2] * climbS],
         [  0,  hy, hz],
       ];
       s5WireMesh.geometry.dispose();
@@ -405,8 +409,8 @@
     const climb = el.querySelector('#climb');
     const onClimb = () => {
       const s = +climb.value;
-      for (const n of CAR) parts[n]?.position.set(0, AXIS[1] * s, AXIS[2] * s);
-      for (const n of MID) parts[n]?.position.set(0, AXIS[1] * s / 2, AXIS[2] * s / 2);
+      for (const n of CAR) parts[n]?.position.set(0, curAxis[1] * s, curAxis[2] * s);
+      for (const n of MID) parts[n]?.position.set(0, curAxis[1] * s / 2, curAxis[2] * s / 2);
       if (pin) pin.rotation.y = (s / 56.5) * Math.PI * 2;
       if (climbDrivePin) climbDrivePin.rotation.y = -(s / 56.5) * Math.PI * 2 * (20 / 12);
       if (pinL) pinL.rotation.y = -(s / 56.5) * Math.PI * 2;
